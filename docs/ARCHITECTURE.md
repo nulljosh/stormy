@@ -10,5 +10,5 @@ Stormy is a weather forecast. Enter a city or allow location access, see the cur
 |---|---|
 | `web/index.html` | Sole page. Geolocation permission prompt (on load if not denied), city search form, current weather display, seven-day forecast cards. Inline CSS. Calls Open-Meteo public API. |
 | `web/devices.css` | Responsive design styling. |
-| `test.mjs` | Unit tests for API call logic. |
+| `web/test.mjs` | Unit tests for API call logic. |
 | `wrangler.toml` | Cloudflare Worker deployment config. |

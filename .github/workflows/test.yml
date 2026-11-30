@@ -25,4 +25,4 @@ jobs:
           sys.exit(bool(bad))
           PY
       - name: Web self-check
-        run: node test.mjs
+        run: node web/test.mjs

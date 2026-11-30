@@ -1,4 +1,4 @@
-<img src="icon.svg" width="80" style="border-radius:18px">
+<img src="brand/icon.svg" width="80" style="border-radius:18px">
 
 ![version](https://img.shields.io/badge/version-v1.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) [![GitHub](https://img.shields.io/badge/GitHub-nulljosh%2Fstormy-black?logo=github)](https://github.com/nulljosh/stormy)
 
@@ -8,7 +8,7 @@ Type a city or use your location. You get the temperature now, what it feels lik
 
 **[stormy.jaybulb.com →](https://stormy.jaybulb.com)**
 
-<img src="progress.svg" width="460">
+<img src="docs/progress.svg" width="460">
 
 ## Features
 
@@ -39,4 +39,4 @@ npx wrangler deploy
 
 ## Architecture
 
-<img src="architecture.svg" width="600">
+<img src="docs/architecture.svg" width="600">

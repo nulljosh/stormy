@@ -13,5 +13,7 @@ Store name Stormy, ASC 6840893038 (iOS record, Mac platform not added yet).
 ## Structure
 - `web/index.html`: landing + app, single file. `CODES` maps WMO codes to words.
 - `web/devices.css`: landing device frame (shared fleet file).
+- `web/test.mjs`: self-check, kept off the deploy by `web/.assetsignore`.
+- `docs/`: architecture, whitepaper, security, contributing. `brand/`: icons and tokens. `PRIVACY.md` stays at the root because the App Store privacy link points at it.
 - Cloudflare Worker, static assets only. Deploy: `npx wrangler deploy`.
 - `ios/project.yml`: xcodegen spec, one target for iOS and macOS.
