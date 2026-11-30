@@ -6,8 +6,6 @@ The forecast, and nothing else. Formerly Weather.
 
 Type a city or use your location. You get the temperature now, what it feels like, and the week ahead, under a sky that moves with the weather. No account, no ads.
 
-**[stormy.jaybulb.com →](https://stormy.jaybulb.com)**
-
 <img src="docs/progress.svg" width="460">
 
 ## Features
