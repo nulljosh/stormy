@@ -10,3 +10,6 @@
 - [ ] Decide the Open-Meteo paid plan or another data source before submission (free API is non-commercial)
 
 ## Ingested 2026-11-30
+
+## Ingested 2026-12-17
+- [ ] (Note "Stormy") Failing on the App Store for iOS, and there is no Mac store submission. The Mac half is the "Add the Mac platform" item above.
