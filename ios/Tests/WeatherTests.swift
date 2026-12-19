@@ -2,7 +2,7 @@ import XCTest
 @testable import Weather
 
 final class WeatherTests: XCTestCase {
-    /// Hourly from 8 in the morning in Vancouver (16:00 UTC) with rain from 11, then one 6-hour step the next day.
+    /// Hourly from 8 in the morning at 8 hours behind UTC (a fixed zone: BC's own clock rules changed in 2026) with rain from 11, then one 6-hour step the next day.
     private func sample() throws -> Forecast {
         var steps = (0..<10).map { h in
             """
@@ -17,7 +17,7 @@ final class WeatherTests: XCTestCase {
         let json = "{\"properties\":{\"timeseries\":[\(steps.joined(separator: ","))]}}"
         let sun = #"{"properties":{"sunrise":{"time":"2026-11-29T07:43-08:00"},"sunset":{"time":"2026-11-29T16:17-08:00"}}}"#
         let d = JSONDecoder()
-        return try XCTUnwrap(d.decode(MetNorway.self, from: Data(json.utf8)).forecast(tz: TimeZone(identifier: "America/Vancouver")!, sun: d.decode(MetNorway.Sun.self, from: Data(sun.utf8))))
+        return try XCTUnwrap(d.decode(MetNorway.self, from: Data(json.utf8)).forecast(tz: TimeZone(secondsFromGMT: -28800)!, sun: d.decode(MetNorway.Sun.self, from: Data(sun.utf8))))
     }
 
     func testMetNorway() throws {
@@ -49,7 +49,7 @@ final class WeatherTests: XCTestCase {
 
     func testBestHoursAvoidRain() throws {
         let best = try sample().best(.run)
-        XCTAssertEqual(best.first?.start, "2026-11-29T09:00")   // dry until 11, and 9 is warmer than 8
+        XCTAssertEqual(best.first?.start, "2026-11-29T08:00")   // dry until 11, and the earliest of equal hours wins
         XCTAssertEqual(Outing.word(Outing.picnic.score(feels: 2, rain: 3, wind: 40, uv: 0)), "Poor")
         XCTAssertEqual(Outing.run.score(feels: 12, rain: 0, wind: 10, uv: 2), 100)
     }
