@@ -1,48 +1,39 @@
 import Foundation
 import CoreLocation
+import MapKit
 import Observation
 
 enum API {
-    static let decoder = JSONDecoder()
-
+    /// Towns and cities by name, from Apple Maps, each with its own time zone.
     static func search(_ q: String) async throws -> [Place] {
-        var c = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")!
-        c.queryItems = [.init(name: "name", value: q), .init(name: "count", value: "6"),
-                        .init(name: "language", value: Locale.current.language.languageCode?.identifier ?? "en")]
-        let (d, _) = try await URLSession.shared.data(from: c.url!)
-        struct R: Decodable {
-            struct P: Decodable { let name: String; let latitude: Double; let longitude: Double; let admin1: String?; let country: String? }
-            let results: [P]?
+        let r = MKLocalSearch.Request()
+        r.naturalLanguageQuery = q
+        r.resultTypes = .address
+        r.addressFilter = MKAddressFilter(including: [.locality])
+        var seen = Set<String>()
+        return try await MKLocalSearch(request: r).start().mapItems.compactMap { item in
+            let m = item.placemark, at = m.coordinate
+            guard let name = m.locality ?? item.name else { return nil }
+            let id = String(format: "%.2f,%.2f", at.latitude, at.longitude)
+            guard seen.insert(id).inserted else { return nil }
+            return Place(id: id, name: name, detail: [m.administrativeArea, m.country].compactMap { $0 }.joined(separator: ", "),
+                         lat: at.latitude, lon: at.longitude, tz: item.timeZone?.identifier)
         }
-        return try decoder.decode(R.self, from: d).results?.map {
-            Place(id: String(format: "%.2f,%.2f", $0.latitude, $0.longitude), name: $0.name,
-                  detail: [$0.admin1, $0.country].compactMap { $0 }.joined(separator: ", "),
-                  lat: $0.latitude, lon: $0.longitude)
-        } ?? []
     }
 
-    static func forecast(_ p: Place) async throws -> (Forecast, Data) {
-        var c = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
-        c.queryItems = [
-            .init(name: "latitude", value: String(p.lat)), .init(name: "longitude", value: String(p.lon)),
-            .init(name: "current", value: "is_day,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m"),
-            .init(name: "hourly", value: "temperature_2m,weather_code,precipitation_probability"),
-            .init(name: "daily", value: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max"),
-            .init(name: "timezone", value: "auto"), .init(name: "forecast_days", value: "10"),
-        ]
-        let (d, r) = try await URLSession.shared.data(from: c.url!)
-        guard (r as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return (try decoder.decode(Forecast.self, from: d), d)
-    }
-}
-
-extension API {
-    static func aqi(_ p: Place) async -> Int? {
-        var c = URLComponents(string: "https://air-quality-api.open-meteo.com/v1/air-quality")!
-        c.queryItems = [.init(name: "latitude", value: String(p.lat)), .init(name: "longitude", value: String(p.lon)), .init(name: "current", value: "us_aqi")]
-        struct R: Decodable { struct C: Decodable { let us_aqi: Int? }; let current: C }
-        guard let (d, _) = try? await URLSession.shared.data(from: c.url!) else { return nil }
-        return (try? decoder.decode(R.self, from: d))?.current.us_aqi
+    static func forecast(_ p: Place) async throws -> Forecast {
+        // Two decimals are about a kilometre: close enough for weather, and no one's front door.
+        let at = ["lat": String(format: "%.2f", p.lat), "lon": String(format: "%.2f", p.lon)]
+        let day = DateFormatter()
+        day.locale = Locale(identifier: "en_US_POSIX"); day.timeZone = p.zone
+        day.dateFormat = "yyyy-MM-dd"; let date = day.string(from: .now)
+        day.dateFormat = "xxx"; let offset = day.string(from: .now)
+        async let sun = try? MetNorway.get("sunrise/3.0/sun", at.merging(["date": date, "offset": offset]) { $1 })
+        let d = try await MetNorway.get("locationforecast/2.0/complete", at)
+        let decoder = JSONDecoder()
+        let s = await sun.flatMap { try? decoder.decode(MetNorway.Sun.self, from: $0) }
+        guard let f = try decoder.decode(MetNorway.self, from: d).forecast(tz: p.zone, sun: s) else { throw URLError(.cannotParseResponse) }
+        return f
     }
 }
 
@@ -90,7 +81,6 @@ final class Store {
     var selectedID: String? { didSet { UserDefaults.standard.set(selectedID, forKey: "selected") } }
     var forecasts: [String: Forecast] = [:]
     var fetched: [String: Date] = [:]
-    var aqi: [String: Int] = [:]
     var error: String?
     var loading = false
     var imperial: Bool { didSet { UserDefaults.standard.set(imperial, forKey: "imperial") } }
@@ -117,6 +107,13 @@ final class Store {
         imperial ? "\(Int((kmh * 0.621371).rounded())) mph" : "\(Int(kmh.rounded())) km/h"
     }
 
+    /// Rain or melted snow, or nil when it is too little to mention.
+    func rain(_ mm: Double?) -> String? {
+        guard let mm, mm >= 0.1 else { return nil }
+        if imperial { return mm < 0.254 ? "<0.01 in" : "\((mm / 25.4).formatted(.number.precision(.fractionLength(2)))) in" }
+        return "\(mm.formatted(.number.precision(.fractionLength(mm < 10 ? 1 : 0)))) mm"
+    }
+
     func add(_ p: Place) {
         if !places.contains(where: { $0.id == p.id }) { places.append(p) }
         selectedID = p.id
@@ -131,13 +128,12 @@ final class Store {
     func load() async {
         guard let p = selected else { return }
         if forecasts[p.id] == nil, let d = UserDefaults.standard.data(forKey: "fc." + p.id),
-           let f = try? API.decoder.decode(Forecast.self, from: d) { forecasts[p.id] = f }
+           let f = try? JSONDecoder().decode(Forecast.self, from: d) { forecasts[p.id] = f }
         loading = true; defer { loading = false }
         do {
-            let (f, d) = try await API.forecast(p)
+            let f = try await API.forecast(p)
             forecasts[p.id] = f; fetched[p.id] = .now; error = nil
-            Task { if let a = await API.aqi(p) { aqi[p.id] = a } }
-            UserDefaults.standard.set(d, forKey: "fc." + p.id)
+            UserDefaults.standard.set(try? JSONEncoder().encode(f), forKey: "fc." + p.id)
         } catch is CancellationError {
         } catch let e as URLError where e.code == .cancelled {
         } catch {
@@ -145,8 +141,15 @@ final class Store {
         }
     }
 
+    /// For the comparison: every city that has no forecast from the last half hour.
+    func loadAll() async {
+        for p in places where Date.now.timeIntervalSince(fetched[p.id] ?? .distantPast) > 1800 {
+            if let f = try? await API.forecast(p) { forecasts[p.id] = f; fetched[p.id] = .now }
+        }
+    }
+
     func refreshIfStale() async {
-        guard let id = selectedID, Date.now.timeIntervalSince(fetched[id] ?? .distantPast) > 600 else { return }
+        guard let id = selectedID, Date.now.timeIntervalSince(fetched[id] ?? .distantPast) > 1800 else { return }
         await load()
     }
 

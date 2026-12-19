@@ -100,15 +100,16 @@ struct Dashboard: View {
                 if let e = store.error { Text(e).font(.footnote).padding(10).background(.black.opacity(0.25), in: .capsule) }
                 if width >= 760 {
                     HStack(alignment: .top, spacing: 12) {
-                        VStack(spacing: 12) { hourly; daily }
+                        VStack(spacing: 12) { hourly; daily; best }
                         VStack(spacing: 12) { small }.frame(width: 250)
                     }
                 } else {
                     hourly
                     daily
+                    best
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) { small }
                 }
-                Link("Weather data by Open-Meteo.com", destination: URL(string: "https://open-meteo.com")!)
+                Link("Weather data from MET Norway, CC BY 4.0", destination: URL(string: "https://api.met.no/doc/License")!)
                     .font(.caption).foregroundStyle(.white.opacity(0.7)).padding(.top, 8)
             }
             .frame(maxWidth: 1000)
@@ -144,16 +145,16 @@ struct Dashboard: View {
                 HStack(spacing: 18) {
                     ForEach(Array(f.upcoming.enumerated()), id: \.element) { n, i in
                         let when = n == 0 ? "Now" : f.date(f.hourly.time[i]).formatted(f.style().hour())
-                        let p = f.hourly.precipitation_probability[i] ?? 0
+                        let wet = store.rain(f.hourly.rain[i])
                         let code = f.hourly.weather_code[i] ?? 0
                         VStack(spacing: 6) {
                             Text(when).font(.subheadline.weight(.semibold))
                             Image(systemName: Sky.symbol(code, day: f.isDayAt(f.hourly.time[i]))).symbolRenderingMode(.multicolor).font(.title2).frame(height: 28)
-                            Text(p >= 20 ? "\(p)%" : " ").font(.caption2.weight(.semibold)).foregroundStyle(rainBlue)
+                            Text(wet ?? " ").font(.caption2.weight(.semibold)).foregroundStyle(rainBlue)
                             Text(store.temp(f.hourly.temperature_2m[i])).font(.headline).monospacedDigit()
                         }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(when), \(Sky.label(code)), \(store.temp(f.hourly.temperature_2m[i])), \(p) percent chance of precipitation")
+                        .accessibilityLabel("\(when), \(Sky.label(code)), \(store.temp(f.hourly.temperature_2m[i]))\(wet.map { ", \($0) of rain or snow" } ?? "")")
                     }
                 }
                 .padding(.vertical, 2)
@@ -171,15 +172,15 @@ struct Dashboard: View {
             VStack(spacing: 0) {
                 ForEach(Array(f.daily.time.enumerated()), id: \.offset) { i, d in
                     let dmin = f.daily.temperature_2m_min[i], dmax = f.daily.temperature_2m_max[i]
-                    let p = f.daily.precipitation_probability_max[i] ?? 0
+                    let wet = store.rain(f.daily.rain[i])
                     let code = f.daily.weather_code[i] ?? 0
                     Divider().overlay(.white.opacity(0.18))
                     HStack(spacing: 8) {
                         Text(i == 0 ? "Today" : f.date(d).formatted(f.style().weekday(.abbreviated))).font(.body.weight(.medium)).frame(width: 52, alignment: .leading)
                         VStack(spacing: 0) {
                             Image(systemName: Sky.symbol(code, day: true)).symbolRenderingMode(.multicolor)
-                            Text(p >= 20 ? "\(p)%" : " ").font(.caption2.weight(.semibold)).foregroundStyle(rainBlue)
-                        }.frame(width: 36)
+                            Text(wet ?? " ").font(.caption2.weight(.semibold)).foregroundStyle(rainBlue).lineLimit(1).fixedSize()
+                        }.frame(width: 48)
                         Text(store.temp(dmin)).foregroundStyle(.white.opacity(0.6)).monospacedDigit().frame(width: 38, alignment: .trailing)
                         RangeBar(lo: ((dmin ?? lo) - lo) / (hi - lo), hi: ((dmax ?? hi) - lo) / (hi - lo))
                         Text(store.temp(dmax)).monospacedDigit().frame(width: 38, alignment: .leading)
@@ -192,11 +193,14 @@ struct Dashboard: View {
         }
     }
 
+    private var best: some View {
+        Card(title: "Best hours outside", icon: "figure.run") { BestHours(f: f) }
+    }
+
     // MARK: small cards
 
     @ViewBuilder private var small: some View {
         wind
-        if let a = store.aqi[place.id] { air(a) }
         moon
         uv
         sun
@@ -222,20 +226,6 @@ struct Dashboard: View {
             }
             .frame(width: 124, height: 124).frame(maxWidth: .infinity)
             if let g = f.current.wind_gusts_10m { Text("Gusts: \(store.wind(g)) \(compass(dir))").font(.caption) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func air(_ a: Int) -> some View {
-        Card(title: "Air quality", icon: "aqi.medium") {
-            Text("\(a)").font(.largeTitle.weight(.light))
-            Text(aqiLabel(a)).font(.subheadline.weight(.medium))
-            GeometryReader { g in
-                Capsule().fill(LinearGradient(colors: [.blue, .green, .yellow, .orange, .red, .purple], startPoint: .leading, endPoint: .trailing))
-                    .overlay(alignment: .leading) {
-                        Circle().fill(.white).frame(width: 8, height: 8).offset(x: min(Double(a) / 300, 1) * (g.size.width - 8))
-                    }
-            }.frame(height: 5)
         }
         .accessibilityElement(children: .combine)
     }

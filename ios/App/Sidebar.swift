@@ -6,6 +6,8 @@ struct Sidebar: View {
     @State private var query = ""
     @State private var results: [Place] = []
     @State private var searching = false
+    @State private var comparing = false
+    @ObservedObject private var pro = ProStore.shared
 
     var body: some View {
         @Bindable var store = store
@@ -22,6 +24,14 @@ struct Sidebar: View {
                             .contextMenu { Button("Remove", role: .destructive) { store.remove(p) } }
                     }
                     .onDelete { i in i.map { store.places[$0] }.forEach(store.remove) }
+                    if store.places.count > 1 {
+                        Button { Task { if await pro.allows() { comparing = true } } } label: {
+                            Label("Compare cities", systemImage: pro.isPro ? "rectangle.split.3x1" : "lock")
+                        }
+                    }
+                }
+                if ProStore.canSell {
+                    Section { ProRow() } header: { Text("Stormy Pro") } footer: { ProFooter() }
                 }
             } else if results.isEmpty {
                 if searching { ProgressView() } else { ContentUnavailableView.search(text: query) }
@@ -38,6 +48,7 @@ struct Sidebar: View {
         }
         .onChange(of: store.selectedID) { _, id in if id != nil { column = .detail } }
         .navigationTitle("Stormy")
+        .sheet(isPresented: $comparing) { CompareCities() }
         .searchable(text: $query, prompt: "Search for a city")
         .task(id: query) {
             let q = query.trimmingCharacters(in: .whitespaces)

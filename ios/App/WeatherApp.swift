@@ -15,7 +15,9 @@ struct RootView: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var column: NavigationSplitViewColumn = .detail
+    @ObservedObject private var pro = ProStore.shared
+    // `-openList YES` starts on the list of cities, for tests.
+    @State private var column: NavigationSplitViewColumn = UserDefaults.standard.bool(forKey: "openList") ? .sidebar : .detail
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
@@ -23,6 +25,7 @@ struct RootView: View {
         } detail: {
             ForecastView()
         }
+        .proPlans($pro.showingPlans)
         .task(id: store.selectedID) { await store.load() }
         .onChange(of: phase) { _, p in if p == .active { Task { await store.refreshIfStale() } } }
         .onChange(of: column) { _, c in

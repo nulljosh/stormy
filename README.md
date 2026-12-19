@@ -12,7 +12,7 @@ Type a city or use your location. You get the temperature now, what it feels lik
 
 - **Any city.** Search by name, or one tap for where you are. Save as many as you like.
 - **Live sky.** Clouds, rain, snow, fog, lightning, sun and moon, drawn for the weather right now.
-- **The whole day.** Hourly forecast, ten days ahead, wind, UV, sunrise and sunset, humidity, air quality and the moon.
+- **The whole day.** Hourly forecast, ten days ahead, wind, UV, sunrise and sunset, humidity and the moon.
 - **Celsius or Fahrenheit.** Your pick is remembered.
 
 ## Platforms

@@ -5,7 +5,9 @@ import SwiftUI
 struct WeatherFX: View {
     let code: Int
     let day: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// `-calm YES` (UI tests) holds the sky still, so a slow simulator has time to answer taps.
+    private var reduce: Bool { reduceMotion || UserDefaults.standard.bool(forKey: "calm") }
 
     var body: some View {
         let p = Painter(code: code, day: day)
@@ -25,8 +27,8 @@ private struct Painter {
     var clouds: Int { switch code { case 0: 0; case 1: 2; case 2: 4; case 45, 48: 4; default: 7 } }
     var rain: Double {
         switch code {
-        case 51, 56, 61, 66, 80: 0.45
-        case 53, 57, 63, 67, 81: 0.8
+        case 51, 56, 61, 66, 68, 80: 0.45
+        case 53, 57, 63, 67, 69, 81: 0.8
         case 55, 65, 82, 95, 96, 99: 1.25
         default: 0
         }

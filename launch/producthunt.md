@@ -24,7 +24,7 @@ It runs on Cloudflare Workers. It's one small web app, and that's the whole thin
 Tell me in the comments what you'd want on the page, and what you'd cut.
 
 Pricing line:
-Free.
+Free, with an optional Stormy Pro in the Apple apps.
 
 Links:
 Web: https://stormy.jaybulb.com
