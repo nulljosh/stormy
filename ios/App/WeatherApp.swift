@@ -16,8 +16,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ObservedObject private var pro = ProStore.shared
-    // `-openList YES` starts on the list of cities, for tests.
-    @State private var column: NavigationSplitViewColumn = UserDefaults.standard.bool(forKey: "openList") ? .sidebar : .detail
+    @State private var column: NavigationSplitViewColumn = .detail
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {

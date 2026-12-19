@@ -10,7 +10,11 @@ final class PaywallTests: XCTestCase {
     private let proName = "Stormy Pro", plans = "Stormy", yearly = "com.nulljosh.weather.pro.yearly"
 
     /// A fresh launch, on the screen with the Get Pro button.
-    private func openPro() { launch(["-openList", "YES", "-calm", "YES"] + cities) }
+    private func openPro() {
+        launch(["-calm", "YES"] + cities)
+        waitFor("HOURLY FORECAST")   // it opens on the forecast; Back leads to the list of cities
+        app.navigationBars.buttons["Stormy"].firstMatch.tap()
+    }
 
     private var store: SKTestSession!
     private let app = XCUIApplication()
