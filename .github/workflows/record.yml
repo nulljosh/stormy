@@ -21,15 +21,11 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if k.endswith('iOS-26-2') for x in v if x['name']=='iPhone 17 Pro Max'][0])")
           xcrun simctl bootstatus "$ID" -b > /dev/null
           xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          mkdir -p out; ok=0
-          for mode in live calm; do
-            xcrun simctl uninstall "$ID" com.nulljosh.weather || true
-            xcrun simctl io "$ID" recordVideo --codec h264 --force "out/$mode.mov" & R=$!
-            TEST_RUNNER_TOUR=$mode xcodebuild test-without-building $T -destination "id=$ID" -resultBundlePath "$mode.xcresult" > "$mode.log" 2>&1 && ok=$((ok+1)) || grep -E "error:" "$mode.log" | sort -u | head -8 | cut -c1-900
-            kill -INT $R; wait $R || true
-            echo "$mode done, $ok passed"
-          done
-          ls -la out; [ $ok -gt 0 ]
+          mkdir -p out
+          xcrun simctl io "$ID" recordVideo --codec h264 --force out/tour.mov & R=$!
+          xcodebuild test-without-building $T -destination "id=$ID" > test.log 2>&1 || { grep -E "error:" test.log | sort -u | head -8 | cut -c1-900; bad=1; }
+          kill -INT $R; wait $R || true
+          ls -la out; [ -z "$bad" ]
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: recording, path: out, if-no-files-found: ignore }

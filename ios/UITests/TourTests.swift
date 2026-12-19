@@ -1,22 +1,20 @@
 import StoreKitTest
 import XCTest
 
-/// The tour App Review asks for: launch, search, forecast, plans, free trial, and what Pro adds. `record.yml` films it.
-/// Skipped everywhere else. Buys from Apple's local test store, so nothing is charged.
+/// The tour App Review asks for: launch, search, forecast, plans, free trial, and what Pro adds. `record.yml` films it,
+/// and it runs on every pull request: the first film showed that a searched city opened an empty screen. Buys from Apple's local test store, so nothing is charged.
 @MainActor
 final class TourTests: XCTestCase {
     private let app = XCUIApplication()
 
     func testTour() throws {
-        let mode = ProcessInfo.processInfo.environment["TOUR"] ?? ""
-        try XCTSkipIf(mode.isEmpty, "only for the recording")
         continueAfterFailure = false
         let store = try SKTestSession(configurationFileNamed: "Stormy")
         store.resetToDefaultState()
         store.clearTransactions()
         store.disableDialogs = true
 
-        app.launchArguments = mode == "calm" ? ["-calm", "YES"] : []
+        app.launchArguments = ["-places", "<5b5d>"]   // no cities, whatever an earlier test left
         app.launch()
         sleep(3)
         add("Vancouver")

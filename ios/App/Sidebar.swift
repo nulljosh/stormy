@@ -10,8 +10,7 @@ struct Sidebar: View {
     @ObservedObject private var pro = ProStore.shared
 
     var body: some View {
-        @Bindable var store = store
-        List(selection: $store.selectedID) {
+        List(selection: pick) {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 Section {
                     Button { Task { await store.useHere(); column = .detail } } label: {
@@ -58,6 +57,13 @@ struct Sidebar: View {
             guard !Task.isCancelled else { return }
             results = (try? await API.search(q)) ?? []
         }
+    }
+}
+
+extension Sidebar {
+    /// The list may pick a city but never clear one: closing the search results sent nil and lost the city just added.
+    private var pick: Binding<String?> {
+        Binding { store.selectedID } set: { if let id = $0 { store.selectedID = id } }
     }
 }
 
