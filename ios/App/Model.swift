@@ -7,10 +7,12 @@ struct Place: Codable, Identifiable, Hashable {
     var detail: String
     var lat: Double
     var lon: Double
+    var tz: String? = nil   // nil: the same as this device
+    var zone: TimeZone { tz.flatMap { TimeZone(identifier: $0) } ?? .current }
 }
 
-struct Forecast: Decodable {
-    struct Current: Decodable {
+struct Forecast: Codable {
+    struct Current: Codable {
         let time: String
         let temperature_2m: Double
         let apparent_temperature: Double
@@ -21,13 +23,16 @@ struct Forecast: Decodable {
         let wind_direction_10m: Double?
         let wind_gusts_10m: Double?
     }
-    struct Hourly: Decodable {
+    struct Hourly: Codable {
         let time: [String]
         let temperature_2m: [Double?]
         let weather_code: [Int?]
-        let precipitation_probability: [Int?]
+        let rain: [Double?]      // mm in the hour
+        var feels: [Double?]? = nil
+        var wind: [Double?]? = nil   // km/h
+        var uv: [Double?]? = nil
     }
-    struct Daily: Decodable {
+    struct Daily: Codable {
         let time: [String]
         let weather_code: [Int?]
         let temperature_2m_max: [Double?]
@@ -35,7 +40,7 @@ struct Forecast: Decodable {
         let sunrise: [String?]
         let sunset: [String?]
         let uv_index_max: [Double?]
-        let precipitation_probability_max: [Int?]
+        let rain: [Double]       // mm in the day
     }
     let utc_offset_seconds: Int
     let current: Current
@@ -45,7 +50,7 @@ struct Forecast: Decodable {
     var tz: TimeZone { TimeZone(secondsFromGMT: utc_offset_seconds) ?? .current }
     var isDay: Bool { current.is_day != 0 }
 
-    /// Open-Meteo local times ("2026-11-29T14:00") are in the place's own zone.
+    /// Local times ("2026-11-29T14:00") are in the place's own zone.
     func date(_ s: String) -> Date {
         let n = s.split(whereSeparator: { "-T:".contains($0) }).compactMap { Int($0) }
         guard n.count >= 3 else { return .now }
@@ -81,6 +86,8 @@ enum Sky {
         case 63: "Rain"
         case 65: "Heavy rain"
         case 66, 67: "Freezing rain"
+        case 68: "Light sleet"
+        case 69: "Sleet"
         case 71: "Light snow"
         case 73: "Snow"
         case 75: "Heavy snow"
@@ -101,7 +108,7 @@ enum Sky {
         case 3: "cloud.fill"
         case 45, 48: "cloud.fog.fill"
         case 51...57: "cloud.drizzle.fill"
-        case 66, 67: "cloud.sleet.fill"
+        case 66...69: "cloud.sleet.fill"
         case 65, 82: "cloud.heavyrain.fill"
         case 61...64, 80, 81: "cloud.rain.fill"
         case 71...77, 85, 86: "cloud.snow.fill"
@@ -116,7 +123,7 @@ enum Sky {
         func hex(_ v: UInt32) -> Color { Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255) }
         switch c {
         case 95, 96, 99: return [hex(0x1B2030), hex(0x3A4156)]
-        case 51...67, 80...82: return day ? [hex(0x2B3A4F), hex(0x4A5C74)] : [hex(0x131B2A), hex(0x2A3A50)]
+        case 51...69, 80...82: return day ? [hex(0x2B3A4F), hex(0x4A5C74)] : [hex(0x131B2A), hex(0x2A3A50)]
         case 71...77, 85, 86: return day ? [hex(0x465A78), hex(0x6A7E9C)] : [hex(0x1B2740), hex(0x3D5070)]
         case 45, 48, 3: return day ? [hex(0x4A5A6E), hex(0x6B7C90)] : [hex(0x182030), hex(0x2F3C50)]
         default: return day ? [hex(0x1D5FC4), hex(0x3A86DA)] : [hex(0x0B1530), hex(0x1B2D55)]
@@ -145,17 +152,6 @@ enum Moon {
     static func name(_ d: Date) -> String { names[Int((phase(d) * 8).rounded()) % 8] }
     static func symbol(_ d: Date) -> String { symbols[Int((phase(d) * 8).rounded()) % 8] }
     static func lit(_ d: Date) -> Int { Int(((1 - cos(2 * .pi * phase(d))) / 2 * 100).rounded()) }
-}
-
-func aqiLabel(_ v: Int) -> String {
-    switch v {
-    case ..<51: "Good"
-    case ..<101: "Moderate"
-    case ..<151: "Unhealthy for sensitive groups"
-    case ..<201: "Unhealthy"
-    case ..<301: "Very unhealthy"
-    default: "Hazardous"
-    }
 }
 
 func compass(_ deg: Double) -> String {

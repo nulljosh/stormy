@@ -10,14 +10,26 @@
 		0C51627A997CB0FF5BD9E473 /* ForecastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BA6179DCBA94F99FC9C37E8 /* ForecastView.swift */; };
 		2F9CA04B7BDBC918EBF3E453 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74E333483384B9AA98692D5 /* Model.swift */; };
 		56E9A73F12AD2AB29C8BBC75 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FAC31D40D5D17C867F3833 /* Store.swift */; };
+		73F53608B2BB2D016800EFBD /* PaywallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF050FAB5F09AD5BED71151 /* PaywallTests.swift */; };
 		96AFA5DC083A506ED9AB6CB2 /* Sidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1382303697390EA3180960 /* Sidebar.swift */; };
 		972B8E6B4F607A722D71C27D /* WeatherFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B05E00D957E7D14D246F89D /* WeatherFX.swift */; };
+		AE9284AF61D53EDC138C9AE9 /* MetNorway.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F73F837B465C33CF987AD3C /* MetNorway.swift */; };
+		B206B2B2006F5DDAB38902DF /* Stormy.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B187E9C1098D736C2B95A8BE /* Stormy.storekit */; };
 		BF38A879A4CEE17CC56F1961 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0AAECDB4CC46CE2B7BF3A38E /* Assets.xcassets */; };
+		C30EEB6A0D8842A297255410 /* AppPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90506272CA40F9DEB53CC35 /* AppPro.swift */; };
 		F274BA239BED6DC1307C8657 /* WeatherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23AB523DD8884F7E4046D38 /* WeatherTests.swift */; };
+		F61D8D474FBE0F2E6468F6F4 /* StormyPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB45034B9B2488C719DBCF2 /* StormyPro.swift */; };
 		FEA1B661C4DF80FEAFFEEB99 /* WeatherApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46FBABA9A06779028E262F36 /* WeatherApp.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A70C4EAD36FDB8D90FF5ABE2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6359DD3CB564CBC7F75B5385 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 45CD8315A1AD1CFAAAD5F135;
+			remoteInfo = Weather;
+		};
 		AC8C997189C69DF0BC5DF8B9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6359DD3CB564CBC7F75B5385 /* Project object */;
@@ -32,13 +44,19 @@
 		0BA6179DCBA94F99FC9C37E8 /* ForecastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastView.swift; sourceTree = "<group>"; };
 		13499096928B9127E2E1D224 /* WeatherTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WeatherTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		278042B07E146BB0A122BD1C /* Weather.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Weather.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B01B3F12274A8B6A7652EA2 /* WeatherUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WeatherUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B05E00D957E7D14D246F89D /* WeatherFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherFX.swift; sourceTree = "<group>"; };
 		46FBABA9A06779028E262F36 /* WeatherApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherApp.swift; sourceTree = "<group>"; };
+		4F73F837B465C33CF987AD3C /* MetNorway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetNorway.swift; sourceTree = "<group>"; };
 		6C1382303697390EA3180960 /* Sidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar.swift; sourceTree = "<group>"; };
+		8AB45034B9B2488C719DBCF2 /* StormyPro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StormyPro.swift; sourceTree = "<group>"; };
 		9D99DC3DC27D73888057D551 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A1FAC31D40D5D17C867F3833 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		A74E333483384B9AA98692D5 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		B187E9C1098D736C2B95A8BE /* Stormy.storekit */ = {isa = PBXFileReference; path = Stormy.storekit; sourceTree = "<group>"; };
 		B23AB523DD8884F7E4046D38 /* WeatherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherTests.swift; sourceTree = "<group>"; };
+		BBF050FAB5F09AD5BED71151 /* PaywallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallTests.swift; sourceTree = "<group>"; };
+		C90506272CA40F9DEB53CC35 /* AppPro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPro.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -55,6 +73,7 @@
 			children = (
 				ABB27448CDC3674FD28D457E /* App */,
 				659D79656275D90DE10FD02C /* Tests */,
+				F7650A4E8939A812CC964356 /* UITests */,
 				EAFAA58F195D6F56A3681DC6 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,12 +81,15 @@
 		ABB27448CDC3674FD28D457E /* App */ = {
 			isa = PBXGroup;
 			children = (
+				C90506272CA40F9DEB53CC35 /* AppPro.swift */,
 				0AAECDB4CC46CE2B7BF3A38E /* Assets.xcassets */,
 				0BA6179DCBA94F99FC9C37E8 /* ForecastView.swift */,
 				9D99DC3DC27D73888057D551 /* Info.plist */,
+				4F73F837B465C33CF987AD3C /* MetNorway.swift */,
 				A74E333483384B9AA98692D5 /* Model.swift */,
 				6C1382303697390EA3180960 /* Sidebar.swift */,
 				A1FAC31D40D5D17C867F3833 /* Store.swift */,
+				8AB45034B9B2488C719DBCF2 /* StormyPro.swift */,
 				46FBABA9A06779028E262F36 /* WeatherApp.swift */,
 				3B05E00D957E7D14D246F89D /* WeatherFX.swift */,
 			);
@@ -79,8 +101,18 @@
 			children = (
 				278042B07E146BB0A122BD1C /* Weather.app */,
 				13499096928B9127E2E1D224 /* WeatherTests.xctest */,
+				3B01B3F12274A8B6A7652EA2 /* WeatherUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		F7650A4E8939A812CC964356 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				BBF050FAB5F09AD5BED71151 /* PaywallTests.swift */,
+				B187E9C1098D736C2B95A8BE /* Stormy.storekit */,
+			);
+			path = UITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -122,6 +154,25 @@
 			productReference = 278042B07E146BB0A122BD1C /* Weather.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D7372289B76FC5ED4277C51B /* WeatherUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 93C2E8EF936E9EF248EB55FC /* Build configuration list for PBXNativeTarget "WeatherUITests" */;
+			buildPhases = (
+				F233A5DA87ED0DFE58F07D39 /* Sources */,
+				77EC29B9AE60688B2F00CFEE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6314D987D6361FADC88B0650 /* PBXTargetDependency */,
+			);
+			name = WeatherUITests;
+			packageProductDependencies = (
+			);
+			productName = WeatherUITests;
+			productReference = 3B01B3F12274A8B6A7652EA2 /* WeatherUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -137,6 +188,9 @@
 					45CD8315A1AD1CFAAAD5F135 = {
 						DevelopmentTeam = QMM486NPYC;
 						ProvisioningStyle = Automatic;
+					};
+					D7372289B76FC5ED4277C51B = {
+						TestTargetID = 45CD8315A1AD1CFAAAD5F135;
 					};
 				};
 			};
@@ -156,11 +210,20 @@
 			targets = (
 				45CD8315A1AD1CFAAAD5F135 /* Weather */,
 				2B1A4605C273A6FD0729E927 /* WeatherTests */,
+				D7372289B76FC5ED4277C51B /* WeatherUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		77EC29B9AE60688B2F00CFEE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B206B2B2006F5DDAB38902DF /* Stormy.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EE177338D2AADFDCDBD9F2B6 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -176,10 +239,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C30EEB6A0D8842A297255410 /* AppPro.swift in Sources */,
 				0C51627A997CB0FF5BD9E473 /* ForecastView.swift in Sources */,
+				AE9284AF61D53EDC138C9AE9 /* MetNorway.swift in Sources */,
 				2F9CA04B7BDBC918EBF3E453 /* Model.swift in Sources */,
 				96AFA5DC083A506ED9AB6CB2 /* Sidebar.swift in Sources */,
 				56E9A73F12AD2AB29C8BBC75 /* Store.swift in Sources */,
+				F61D8D474FBE0F2E6468F6F4 /* StormyPro.swift in Sources */,
 				FEA1B661C4DF80FEAFFEEB99 /* WeatherApp.swift in Sources */,
 				972B8E6B4F607A722D71C27D /* WeatherFX.swift in Sources */,
 			);
@@ -193,9 +259,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F233A5DA87ED0DFE58F07D39 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				73F53608B2BB2D016800EFBD /* PaywallTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		6314D987D6361FADC88B0650 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 45CD8315A1AD1CFAAAD5F135 /* Weather */;
+			targetProxy = A70C4EAD36FDB8D90FF5ABE2 /* PBXContainerItemProxy */;
+		};
 		E3D877AC5D4374F4C62FF722 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 45CD8315A1AD1CFAAAD5F135 /* Weather */;
@@ -204,6 +283,40 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		112A50D283663EAFE8F07C57 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nulljosh.weather.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Weather;
+			};
+			name = Debug;
+		};
+		1B514B07397268E336F46A06 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nulljosh.weather.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Weather;
+			};
+			name = Release;
+		};
 		37596FAF292884D1465B1713 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -238,7 +351,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 202611301;
+				CURRENT_PROJECT_VERSION = 202612181;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -263,7 +376,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.9;
@@ -402,7 +514,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 202611301;
+				CURRENT_PROJECT_VERSION = 202612181;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -420,7 +532,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
@@ -435,6 +546,15 @@
 			buildConfigurations = (
 				58D74D5FF78E369C42427231 /* Debug */,
 				925A875C50817E7E5ED70467 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		93C2E8EF936E9EF248EB55FC /* Build configuration list for PBXNativeTarget "WeatherUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				112A50D283663EAFE8F07C57 /* Debug */,
+				1B514B07397268E336F46A06 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -15,6 +15,7 @@ struct RootView: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @ObservedObject private var pro = ProStore.shared
     @State private var column: NavigationSplitViewColumn = .detail
 
     var body: some View {
@@ -23,6 +24,7 @@ struct RootView: View {
         } detail: {
             ForecastView()
         }
+        .proPlans($pro.showingPlans)
         .task(id: store.selectedID) { await store.load() }
         .onChange(of: phase) { _, p in if p == .active { Task { await store.refreshIfStale() } } }
         .onChange(of: column) { _, c in

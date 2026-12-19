@@ -12,3 +12,6 @@ Stormy is a weather forecast. Enter a city or allow location access, see the cur
 | `web/devices.css` | Responsive design styling. |
 | `web/test.mjs` | Unit tests for API call logic. |
 | `wrangler.toml` | Cloudflare Worker deployment config. |
+| `ios/App/MetNorway.swift` | The apps' forecast: asks MET Norway and turns the answer into `Forecast`. |
+| `ios/App/StormyPro.swift` | What Stormy Pro sells: best hours and the city comparison. |
+| `ios/App/AppPro.swift` | The App Store side of Pro: plans, buying, restore. The same file in every Jaybulb app. |

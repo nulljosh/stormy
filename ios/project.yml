@@ -9,7 +9,7 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "202611301"
+    CURRENT_PROJECT_VERSION: "202612181"
 targets:
   Weather:
     type: application
@@ -41,7 +41,26 @@ targets:
         "TEST_HOST[sdk=macosx*]": $(BUILT_PRODUCTS_DIR)/Weather.app/Contents/MacOS/Weather
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: QMM486NPYC
+  # Buys Stormy Pro from a local test store. Run by .github/workflows/test.yml.
+  WeatherUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        excludes: ["*.storekit"]
+      - path: UITests/Stormy.storekit
+        buildPhase: resources
+    dependencies: [{target: Weather}]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nulljosh.weather.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Weather
 schemes:
+  StormyPro:
+    build: {targets: {Weather: all, WeatherUITests: [test]}}
+    test: {targets: [WeatherUITests]}
+    shared: true
   Weather:
     build:
       targets:
