@@ -8,7 +8,6 @@
 - [ ] Put the Mac app in the Dock
 - [ ] Add the Mac platform to ASC 6840893038 (the iOS record is in review; the Mac build still needs its own platform)
 - [ ] Resubmit 1.0 with Stormy Pro. Apple's Nov 30 message (2.1) only asks for a screen recording and six answers in the review notes; Flamingo passed with a simulator recording that said so. Deploy web/privacy.html first
-- [ ] Move the web page off Open-Meteo too (its free service is for non-commercial use)
 
 ## Ingested 2026-11-30
 

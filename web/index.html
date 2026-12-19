@@ -87,8 +87,8 @@
   .meta{font-size:19px;color:var(--fg);font-weight:500}
   .glass{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:left}
   .glass h3,.card h3{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-  .dash{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.dash>*,.left>*{min-width:0}
-  @media(min-width:760px){.dash{grid-template-columns:minmax(0,1fr) 250px}.dash .left{display:grid;gap:12px;align-content:start}.dash .cards{grid-template-columns:1fr;margin:0}}
+  .dash{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.dash>*,.left>*{min-width:0}.dash .left{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+  @media(min-width:760px){.dash{grid-template-columns:minmax(0,1fr) 250px}.dash .cards{grid-template-columns:1fr;margin:0}}
   .hourly{margin:0}.hours{gap:18px;scrollbar-width:none}.hours::-webkit-scrollbar{display:none}
   .hour{flex:0 0 auto;border:0;padding:0 2px;min-width:44px}
   .hour b{font-weight:600}.hour .p{color:#73d1ff;font-size:11px;font-weight:600;min-height:14px;margin:0 0 6px}
@@ -97,22 +97,20 @@
   .days{display:block}
   .day{display:flex;align-items:center;gap:8px;border:0;border-top:1px solid rgba(255,255,255,.18);border-radius:0;padding:8px 0;font-size:17px;text-align:left}
   .day .n{width:52px;font-weight:500}
-  .day .ic{width:36px;text-align:center}.day .ic .wx{width:24px;height:24px;margin:0 auto}
-  .day .ic small{display:block;color:#73d1ff;font-size:11px;font-weight:600;min-height:14px}
+  .day .ic{width:52px;text-align:center}.day .ic .wx{width:24px;height:24px;margin:0 auto}
+  .day .ic small{display:block;white-space:nowrap;color:#73d1ff;font-size:11px;font-weight:600;min-height:14px}
   .day .lo{width:38px;text-align:right;opacity:.6}.day .hi{width:38px;font-weight:400}
   .bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2);position:relative}
   .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#73d9f2,#ffcc4d)}
   .card{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
   .card b{font-size:34px}.card small{display:block;color:var(--fg);opacity:.85;margin-top:4px}
-  .aqibar{height:5px;border-radius:3px;margin-top:10px;position:relative;background:linear-gradient(90deg,#3b82f6,#22c55e,#eab308,#f97316,#ef4444,#a855f7)}
-  .aqibar i{position:absolute;top:-1.5px;width:8px;height:8px;border-radius:50%;background:#fff}
   .dial{width:124px;height:124px;display:block;margin:0 auto}
   .dial text{fill:#fff}
   .moonicon{font-size:56px;text-align:center;line-height:1.1}
   .cities{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-12px 0 24px}
   .cities button{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.2);color:#fff!important;padding:6px 12px;font-size:13px}
   .status{color:var(--dim);font-size:14px;min-height:20px}
-  footer{color:var(--dim);font-size:13px;padding:24px;text-align:center}
+  footer{color:var(--dim);font-size:13px;line-height:1.6;padding:24px;text-align:center}footer a{color:inherit}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   @media (prefers-reduced-motion: no-preference) {
     html.js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease-out, transform .6s ease-out; }
@@ -178,7 +176,7 @@
 <section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Stormy?</summary><p>The forecast, and nothing else. The temperature now, what it feels like and the week ahead.</p></details><details><summary>How do I pick a place?</summary><p>Type a city or use your location.</p></details><details><summary>Do I need an account?</summary><p>No account, no ads and nothing to install.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Stormy?", "acceptedAnswer": {"@type": "Answer", "text": "The forecast, and nothing else. The temperature now, what it feels like and the week ahead."}}, {"@type": "Question", "name": "How do I pick a place?", "acceptedAnswer": {"@type": "Answer", "text": "Type a city or use your location."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No account, no ads and nothing to install."}}]}</script></section>
 </main>
 
-<footer>stormy.jaybulb.com · data from Open-Meteo</footer>
+<footer>stormy.jaybulb.com · weather data from <a href="https://www.met.no/en">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · city search © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="privacy.html">Privacy</a></footer>
 
 <script src="app.js"></script>
 <script>

@@ -5,7 +5,7 @@
 Stormy is a forecast. It doesn't want your data, and it collects as little as it can.
 
 ## What leaves your device
-- **Location.** Your location is used only to fetch the forecast, and only if you allow it. In the apps it is rounded to about a kilometre and sent to MET Norway, which answers with the forecast. City names you search go to Apple Maps. On the website both go to Open-Meteo.
+- **Location.** Your location is used only to fetch the forecast, and only if you allow it. In the apps it is rounded to about a kilometre and sent to MET Norway, which answers with the forecast. City names you search go to Apple Maps. On the website your place goes through our own server to MET Norway, rounded to about a kilometre; the server keeps the forecast for up to an hour and does not log who asked. City names you search on the website go to OpenStreetMap.
 - **Site analytics.** The website uses Cloudflare Web Analytics, which counts visits without cookies and without tracking you across sites.
 
 ## Stormy Pro
