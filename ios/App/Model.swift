@@ -8,7 +8,7 @@ struct Place: Codable, Identifiable, Hashable {
     var lat: Double
     var lon: Double
     var tz: String? = nil   // nil: the same as this device
-    var zone: TimeZone { tz.flatMap(TimeZone.init) ?? .current }
+    var zone: TimeZone { tz.flatMap { TimeZone(identifier: $0) } ?? .current }
 }
 
 struct Forecast: Codable {
