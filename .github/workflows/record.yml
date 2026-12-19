@@ -1,0 +1,35 @@
+# Films the app on an iPhone simulator for App Review (ios/UITests/TourTests.swift). Run by hand, or push to "recording".
+name: Record
+on:
+  workflow_dispatch:
+  push:
+    branches: [recording]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && cd ios && xcodegen generate
+      - name: Film the tour
+        run: |
+          D='platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2'
+          T="-project ios/Weather.xcodeproj -scheme StormyPro -only-testing:WeatherUITests/TourTests -derivedDataPath dd -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 CODE_SIGN_IDENTITY=-"
+          xcodebuild build-for-testing $T -destination "$D" > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -20; tail -5 build.log; exit 1; }
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if k.endswith('iOS-26-2') for x in v if x['name']=='iPhone 17 Pro Max'][0])")
+          xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          mkdir -p out; ok=0
+          for mode in live calm; do
+            xcrun simctl uninstall "$ID" com.nulljosh.weather || true
+            xcrun simctl io "$ID" recordVideo --codec h264 --force "out/$mode.mov" & R=$!
+            TEST_RUNNER_TOUR=$mode xcodebuild test-without-building $T -destination "id=$ID" -resultBundlePath "$mode.xcresult" > "$mode.log" 2>&1 && ok=$((ok+1)) || grep -E "error:" "$mode.log" | sort -u | head -8 | cut -c1-900
+            kill -INT $R; wait $R || true
+            echo "$mode done, $ok passed"
+          done
+          ls -la out; [ $ok -gt 0 ]
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: recording, path: out, if-no-files-found: ignore }
