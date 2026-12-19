@@ -10,12 +10,15 @@ Live at [weather.heyitsmejosh.com](https://weather.heyitsmejosh.com).
 
 ## The mechanic
 
-Two requests to Open-Meteo, straight from the browser. The first turns a
-city name into coordinates. The second takes those coordinates and returns
-current conditions plus a seven-day daily forecast, in the local timezone.
-Open-Meteo needs no API key, so there is no server in between: no backend to
-run, no key to leak, no reason for the page to ever go down except
-Open-Meteo itself going down.
+Two requests. The first asks OpenStreetMap to turn a city name into
+coordinates. The second sends those coordinates, rounded to about a kilometre,
+to a small Cloudflare Worker, which asks MET Norway for the forecast and the
+sun times and answers in the clock of the place. MET Norway needs no key, but
+it does ask that apps name themselves and keep an answer until it expires. A
+browser cannot do the first, so the Worker does both.
+
+MET Norway names its weather with words like "lightrainshowers". Those become
+WMO numbers, the same ones the sky and icons are drawn from in the apps.
 
 WMO weather codes come back as integers. A small table maps them to plain
 words. Temperatures arrive in Celsius and are converted on render if the
@@ -35,8 +38,9 @@ read than the word it's standing in for.
 
 ## Security / Privacy
 
-No backend, no accounts, no analytics. Coordinates go to Open-Meteo and
-nowhere else. Nothing is stored beyond the browser's own localStorage.
+No accounts. Rounded coordinates go through the Worker to MET Norway and
+nowhere else; the forecast is kept for up to an hour and requests are not
+logged. Nothing else is stored beyond the browser's own localStorage.
 
 ## License
 

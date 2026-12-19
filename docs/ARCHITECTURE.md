@@ -4,13 +4,17 @@ Stormy is a weather forecast. Enter a city or allow location access, see the cur
 
 ## How it runs
 
-`web/index.html` uses the browser's Geolocation API (if permitted) or accepts city search via form input. It queries Open-Meteo's free weather API (no API key needed) for coordinates and then forecast data. Results display as current conditions (temperature, feels like, humidity, wind) and a seven-day forecast. All data is fetched fresh on load; nothing is cached or stored.
+`web/index.html` uses the browser's Geolocation API (if permitted) or accepts city search via form input. OpenStreetMap turns a city into coordinates, and `/api/forecast` on our Worker turns coordinates into a forecast from MET Norway. Results display as current conditions, the next 24 hours, ten days and a few cards. The Worker keeps an answer until MET Norway says it expires, at most an hour.
 
 | File | What it owns |
 |---|---|
-| `web/index.html` | Sole page. Geolocation permission prompt (on load if not denied), city search form, current weather display, seven-day forecast cards. Inline CSS. Calls Open-Meteo public API. |
+| `web/index.html` | Sole page. Geolocation permission prompt (on load if not denied), city search form, current weather display, ten-day forecast. Inline CSS. |
+| `web/app.js` | City search, the request to `/api/forecast`, and drawing the answer. |
+| `worker/index.mjs` | Serves the page and `/api/forecast`. |
+| `worker/met.mjs` | MET Norway's answer as the shape the page draws. |
+| `worker/tz.cjs` | Time zone for a coordinate, offline (@photostructure/tz-lookup, CC0). |
 | `web/devices.css` | Responsive design styling. |
-| `web/test.mjs` | Unit tests for API call logic. |
+| `web/test.mjs` | Checks for the forecast shape, the Worker and the weather code table. |
 | `wrangler.toml` | Cloudflare Worker deployment config. |
 | `ios/App/MetNorway.swift` | The apps' forecast: asks MET Norway and turns the answer into `Forecast`. |
 | `ios/App/StormyPro.swift` | What Stormy Pro sells: best hours and the city comparison. |
