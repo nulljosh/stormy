@@ -129,6 +129,7 @@ final class Store {
         guard let p = selected else { return }
         if forecasts[p.id] == nil, let d = UserDefaults.standard.data(forKey: "fc." + p.id),
            let f = try? JSONDecoder().decode(Forecast.self, from: d) { forecasts[p.id] = f }
+        if forecasts[p.id] == nil { error = nil }   // an old error would show the welcome screen instead of the spinner
         loading = true; defer { loading = false }
         do {
             let f = try await API.forecast(p)

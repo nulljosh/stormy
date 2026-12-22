@@ -108,7 +108,7 @@
   .dial text{fill:#fff}
   .moonicon{font-size:56px;text-align:center;line-height:1.1}
   .cities{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-12px 0 24px}
-  .cities button{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.2);color:#fff!important;padding:6px 12px;font-size:13px}
+  .cities button{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.2);color:var(--fg)!important;padding:6px 12px;font-size:13px}
   .status{color:var(--dim);font-size:14px;min-height:20px}
   footer{color:var(--dim);font-size:13px;line-height:1.6;padding:24px;text-align:center}footer a{color:inherit}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -147,7 +147,7 @@
     <input type="search" id="q" placeholder="City" aria-label="City" autocomplete="off">
     <button type="submit">Go</button>
     <button type="button" class="ghost" id="here" aria-label="Use my location">Here</button>
-    <button type="button" class="ghost" id="unit" aria-pressed="false">°F</button>
+    <button type="button" class="ghost" id="unit">°F</button>
   </form>
 
   <div class="status" id="status" aria-live="polite"></div>

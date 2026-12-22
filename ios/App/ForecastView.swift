@@ -240,13 +240,14 @@ struct Dashboard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var uv: some View {
-        let v = f.daily.uv_index_max.first.flatMap { $0 } ?? 0
-        return Card(title: "UV index", icon: "sun.max.fill") {
-            Text(String(Int(v.rounded()))).font(.largeTitle.weight(.light))
-            Text(uvLabel(v)).font(.subheadline.weight(.medium))
+    @ViewBuilder private var uv: some View {
+        if let v = f.daily.uv_index_max.first.flatMap({ $0 }) {
+            Card(title: "UV index", icon: "sun.max.fill") {
+                Text(String(Int(v.rounded()))).font(.largeTitle.weight(.light))
+                Text(uvLabel(v)).font(.subheadline.weight(.medium))
+            }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var sun: some View {
@@ -317,8 +318,13 @@ private struct RangeBar: View {
 }
 
 extension Forecast {
-    /// Rough day/night for an hourly icon: 6:00 to 20:00 in the place's zone.
+    /// Day or night for an hour, by today's sunrise and sunset; 6:00 to 20:00 in the place's zone without them.
     func isDayAt(_ s: String) -> Bool {
+        if let rise = daily.sunrise.first?.map({ $0.suffix(5) }), let set = daily.sunset.first?.map({ $0.suffix(5) }) {
+            let clock = s.suffix(5)
+            // Far north in summer the sun can set after midnight.
+            return rise <= set ? clock >= rise && clock < set : clock >= rise || clock < set
+        }
         var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
         let h = cal.component(.hour, from: date(s))
         return h >= 6 && h < 20

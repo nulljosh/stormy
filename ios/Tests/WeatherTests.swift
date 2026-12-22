@@ -40,6 +40,13 @@ final class WeatherTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Forecast.self, from: JSONEncoder().encode(f)).daily.rain, f.daily.rain)   // kept for offline
     }
 
+    func testHourlyNightFollowsTheSun() throws {
+        let f = try sample()   // sun from 7:43 to 16:17
+        XCTAssertFalse(f.isDayAt("2026-11-29T07:00"))
+        XCTAssertTrue(f.isDayAt("2026-11-29T16:00"))
+        XCTAssertFalse(f.isDayAt("2026-11-29T17:00"))
+    }
+
     func testSymbols() {
         XCTAssertEqual(MetNorway.code("heavyrainshowersandthunder_night"), 95)
         XCTAssertEqual(MetNorway.code("lightsleet"), 68)
