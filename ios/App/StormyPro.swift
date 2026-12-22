@@ -37,11 +37,11 @@ struct BestHour: Identifiable {
 }
 
 extension Forecast {
-    /// The best two hours in a row of each day, in daylight, for as long as there is an hourly forecast.
+    /// The best two hours in a row of each day, between 6:00 and 20:00, for as long as there is an hourly forecast.
     func best(_ outing: Outing) -> [BestHour] {
         guard let feels = hourly.feels, let wind = hourly.wind else { return [] }
         func score(_ i: Int) -> Int { outing.score(feels: feels[i] ?? hourly.temperature_2m[i] ?? 0, rain: hourly.rain[i] ?? 0, wind: wind[i] ?? 0, uv: hourly.uv?[i] ?? 0) }
-        let pairs = hourly.time.indices.dropLast().filter { isDayAt(hourly.time[$0]) && isDayAt(hourly.time[$0 + 1]) }
+        let pairs = hourly.time.indices.dropLast().filter { isWaking(hourly.time[$0]) && isWaking(hourly.time[$0 + 1]) }
         return Dictionary(grouping: pairs) { hourly.time[$0].prefix(10) }.values.compactMap { day in
             day.sorted().max { min(score($0), score($0 + 1)) < min(score($1), score($1 + 1)) }
         }

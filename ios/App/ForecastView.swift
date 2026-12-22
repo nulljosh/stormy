@@ -317,8 +317,14 @@ private struct RangeBar: View {
 }
 
 extension Forecast {
-    /// Rough day/night for an hourly icon: 6:00 to 20:00 in the place's zone.
+    /// Day/night for an hourly icon, from today's sun times like the web page; 6:00 to 20:00 without them.
     func isDayAt(_ s: String) -> Bool {
+        guard let rise = daily.sunrise.first.flatMap({ $0 }), let set = daily.sunset.first.flatMap({ $0 }) else { return isWaking(s) }
+        return MetNorway.daylight(s.suffix(5), rise.suffix(5), set.suffix(5))
+    }
+
+    /// 6:00 to 20:00 in the place's zone.
+    func isWaking(_ s: String) -> Bool {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
         let h = cal.component(.hour, from: date(s))
         return h >= 6 && h < 20
