@@ -50,6 +50,11 @@ struct MetNorway: Decodable {
         return ["clearsky": 0, "fair": 1, "partlycloudy": 2, "cloudy": 3, "fog": 45][name]
     }
 
+    /// Clock times ("08:03"). In a northern summer the sun can set after midnight, before it rises on the clock.
+    static func daylight(_ clock: Substring, _ rise: Substring, _ set: Substring) -> Bool {
+        set < rise ? clock >= rise || clock < set : clock >= rise && clock < set
+    }
+
     private struct Slot { let date: Date, stamp: String, part: Parts }
 
     /// The shape the app draws, in the place's own time.
@@ -65,7 +70,7 @@ struct MetNorway: Decodable {
         // Sun times come as "2026-12-18T08:03-08:00", already local.
         let rise = sun?.properties.sunrise?.time.map { String($0.prefix(16)) }, set = sun?.properties.sunset?.time.map { String($0.prefix(16)) }
         let clock = first.stamp.suffix(5)
-        let day = if let rise, let set { clock >= rise.suffix(5) && clock < set.suffix(5) } else { (6..<20).contains(cal.component(.hour, from: first.date)) }
+        let day = if let rise, let set { Self.daylight(clock, rise.suffix(5), set.suffix(5)) } else { (6..<20).contains(cal.component(.hour, from: first.date)) }
 
         let hours = all.filter { $0.part.next_1_hours != nil }
         let days = Dictionary(grouping: all) { String($0.stamp.prefix(10)) }.sorted { $0.key < $1.key }

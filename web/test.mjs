@@ -23,6 +23,8 @@ assert.equal(f.current.time,'2026-11-29T08:00'); assert.equal(f.current.is_day,1
 assert.equal(f.hourly.time.length,10);
 assert.deepEqual(f.daily.time,['2026-11-29','2026-11-30']); assert.deepEqual(f.daily.temperature_2m_max,[17,6]); assert.deepEqual(f.daily.temperature_2m_min,[8,1]); assert.equal(f.daily.rain[0],10.5); assert.equal(f.daily.weather_code[1],85);
 assert.deepEqual(forecast(met,TZ,null).daily.sunrise,[null]); // the poles, or their sun service down
+const late=(rise,set)=>forecast(met,TZ,{properties:{sunrise:{time:`2026-06-21T${rise}-08:00`},sunset:{time:`2026-06-22T${set}-08:00`}}}).current.is_day; // it is 08:00
+assert.equal(late('02:55','00:04'),1); assert.equal(late('09:00','00:04'),0); // the sun sets after midnight
 
 // The Worker, with MET Norway played by a stub.
 const real=globalThis.fetch, asked=[];

@@ -51,11 +51,13 @@ struct Sidebar: View {
         .searchable(text: $query, prompt: "Search for a city")
         .task(id: query) {
             let q = query.trimmingCharacters(in: .whitespaces)
-            guard q.count >= 2 else { results = []; return }
-            searching = true; defer { searching = false }
+            guard q.count >= 2 else { results = []; searching = false; return }
+            searching = true
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
-            results = (try? await API.search(q)) ?? []
+            let found = (try? await API.search(q)) ?? []
+            guard !Task.isCancelled else { return }   // more was typed: the newer search owns the list
+            results = found; searching = false
         }
     }
 }

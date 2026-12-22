@@ -25,6 +25,8 @@ export function offset(date, tz) {
   return `${m < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
 }
 
+// Clock times ("08:03"). In a northern summer the sun can set after midnight, before it rises on the clock.
+const daylight = (clock, rise, set) => set < rise ? clock >= rise || clock < set : clock >= rise && clock < set
 const kmh = ms => Number.isFinite(ms) ? ms * 3.6 : null
 const nums = xs => xs.filter(Number.isFinite)
 const most = xs => nums(xs).length ? Math.max(...nums(xs)) : null
@@ -37,7 +39,7 @@ export function forecast(met, tz, sun) {
   // Sun times come as "2026-12-18T08:03-08:00", already local.
   const rise = sun?.properties?.sunrise?.time?.slice(0, 16) ?? null, set = sun?.properties?.sunset?.time?.slice(0, 16) ?? null
   const clock = first.stamp.slice(11), hour = s => +s.slice(11, 13)
-  const day = rise && set ? clock >= rise.slice(11) && clock < set.slice(11) : hour(first.stamp) >= 6 && hour(first.stamp) < 20
+  const day = rise && set ? daylight(clock, rise.slice(11), set.slice(11)) : hour(first.stamp) >= 6 && hour(first.stamp) < 20
   const hours = all.filter(s => s.h1)
   const groups = new Map()
   for (const s of all) { const k = s.stamp.slice(0, 10); groups.set(k, [...(groups.get(k) ?? []), s]) }
