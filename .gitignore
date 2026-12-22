@@ -2,3 +2,6 @@
 .DS_Store
 .asc/
 node_modules/
+.gradle/
+.kotlin/
+kmp/build/
