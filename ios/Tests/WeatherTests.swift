@@ -54,6 +54,13 @@ final class WeatherTests: XCTestCase {
         XCTAssertFalse(MetNorway.daylight("17:00", "07:43", "16:17"))
     }
 
+    func testHourlyIconsFollowTheSun() throws {
+        let f = try sample()   // up at 07:43, down at 16:17
+        XCTAssertFalse(f.isDayAt("2026-11-29T07:00"))
+        XCTAssertTrue(f.isDayAt("2026-11-29T16:00"))
+        XCTAssertFalse(f.isDayAt("2026-11-29T17:00"))
+    }
+
     func testBestHoursAvoidRain() throws {
         let best = try sample().best(.run)
         XCTAssertEqual(best.first?.start, "2026-11-29T08:00")   // dry until 11, and the earliest of equal hours wins
