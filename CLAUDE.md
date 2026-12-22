@@ -18,6 +18,7 @@ Store name Stormy, ASC 6840893038 (iOS record, Mac platform not added yet).
 - `worker/`: `index.mjs` serves `web/` and `/api/forecast` (names the app to MET Norway, keeps answers until they expire), `met.mjs` turns their answer into what the page draws (same rules as `MetNorway.swift`), `tz.cjs` is @photostructure/tz-lookup 11.8.0 (CC0).
 - Cloudflare Worker. Deploy: `npx wrangler deploy`.
 - `ios/project.yml`: xcodegen spec, one target for iOS and macOS.
+- `kmp/`: Kotlin Multiplatform module (JVM, iOS, macOS) with the weather codes and words, same rules as `MetNorway.swift` and `Model.swift`. No app uses it yet. Test: `cd kmp && gradle jvmTest` (needs Gradle and a JDK; no wrapper).
 
 ## Stormy Pro (Apple apps)
 `ios/App/AppPro.swift` is the same file in every app; `StormyPro.swift` has this app's words, the best hours and the city comparison. `MetNorway.swift` turns their answer into the `Forecast` the screens draw. Keep `ios/UITests/Stormy.storekit` the same as App Store Connect. Money: `docs/MONEY.md`.
