@@ -30,7 +30,7 @@ function sky(c,day){
   document.documentElement.classList.add('sky'); document.querySelector('meta[name=theme-color]').content='#'+p[0];
 }
 const uvLabel=v=>v<3?'Low':v<6?'Moderate':v<8?'High':v<11?'Very high':'Extreme';
-const isDay=(iso,rise,set)=>{const c=iso.slice(11,16);return c>=(rise?.slice(11,16)||'06:00')&&c<(set?.slice(11,16)||'20:00')};
+const isDay=(iso,rise,set)=>{const c=iso.slice(11,16),r=rise?.slice(11,16)||'06:00',s=set?.slice(11,16)||'20:00';return s<r?c>=r||c<s:c>=r&&c<s}; // a northern summer sun can set after midnight
 const say=m=>$('status').textContent=m;
 const t=c=>Math.round(unit==='F'?c*9/5+32:c)+'°';
 
