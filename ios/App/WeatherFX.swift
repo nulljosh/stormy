@@ -185,7 +185,7 @@ private struct Painter {
                 let speed = (650 + 420 * z) * (0.85 + 0.3 * h(id, 1)), len = (14 + 26 * z) * (0.8 + 0.4 * h(id, 2))
                 let cycle = s.height + len + 40
                 let y = pm(t * speed + h(id, 3) * cycle, cycle) - len
-                let x0 = h(id, 4) * (s.width + s.height * wind + 40) - s.height * wind - 20
+                let x0: Double = h(id, 4) * (Double(s.width) + Double(s.height) * wind + 40) - Double(s.height) * wind - 20
                 let head = CGPoint(x: x0 + y * wind, y: y), tail = CGPoint(x: head.x - len * wind, y: head.y - len)
                 var p = Path(); p.move(to: tail); p.addLine(to: head)
                 g.stroke(p, with: .linearGradient(Gradient(colors: [.white.opacity(0), .white.opacity(0.1 + 0.4 * z)]), startPoint: tail, endPoint: head),
