@@ -69,7 +69,7 @@ final class PaywallTests: XCTestCase {
 
     private func launch(_ arguments: [String]) {
         app.terminate()
-        app.launchArguments = arguments
+        app.launchArguments = ["-sellPro"] + arguments
         app.launch()
     }
 

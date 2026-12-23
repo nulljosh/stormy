@@ -45,7 +45,9 @@ final class ProStore: ObservableObject {
         #if os(macOS)
         return Bundle.main.appStoreReceiptURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         #else
-        return true
+        // Off on iPhone until the two plans go to Apple with a version (raise firstBuild past this build then).
+        // The paywall test turns it on.
+        return ProcessInfo.processInfo.arguments.contains("-sellPro")
         #endif
     }()
 
