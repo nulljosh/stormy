@@ -62,20 +62,20 @@ chips();
 function render(p,j){
   const c=j.current, d=j.daily, h=j.hourly;
   $('now').hidden=false; $('loc').hidden=p.name!=='My location'; $('place').textContent=p.name; $('temp').textContent=t(c.temperature_2m);
-  $('desc').textContent=CODES[c.weather_code]||'—'; $('wx').innerHTML=icon(c.weather_code,c.is_day!==0);
+  $('desc').textContent=CODES[c.weather_code]||'-'; $('wx').innerHTML=icon(c.weather_code,c.is_day!==0);
   $('meta').textContent=`H:${t(d.temperature_2m_max[0])}  L:${t(d.temperature_2m_min[0])}`;
   // next 24 hours from the current one
   const now=c.time.slice(0,13), s0=Math.max(0,h.time.findIndex(x=>x.slice(0,13)===now));
   $('hourly').hidden=false;
   $('hours').innerHTML=h.time.slice(s0,s0+24).map((time,n)=>{const i=s0+n;return `<div class="hour"><b>${n?hr(time):'Now'}</b>${icon(h.weather_code[i],isDay(time,d.sunrise?.[0],d.sunset?.[0]))}
-    <div class="p">${esc(wet(h.rain[i]))}</div><div class="t">${Number.isFinite(h.temperature_2m[i])?t(h.temperature_2m[i]):'—'}</div></div>`}).join('');
+    <div class="p">${esc(wet(h.rain[i]))}</div><div class="t">${Number.isFinite(h.temperature_2m[i])?t(h.temperature_2m[i]):'-'}</div></div>`}).join('');
   $('daily').hidden=false; $('dtitle').textContent=`${d.time.length}-day forecast`;
   const lo=Math.min(...d.temperature_2m_min), hi=Math.max(Math.max(...d.temperature_2m_max),lo+1), f=v=>(v-lo)/(hi-lo)*100;
   $('days').innerHTML=d.time.map((x,i)=>`<div class="day"><span class="n">${i?new Date(x+'T12:00').toLocaleDateString(undefined,{weekday:'short'}):'Today'}</span>
     <span class="ic">${icon(d.weather_code[i])}<small>${esc(wet(d.rain[i]))}</small></span>
     <span class="lo">${t(d.temperature_2m_min[i])}</span><span class="bar"><i style="left:${f(d.temperature_2m_min[i])}%;width:${Math.max(6,f(d.temperature_2m_max[i])-f(d.temperature_2m_min[i]))}%"></i></span><span class="hi">${t(d.temperature_2m_max[i])}</span></div>`).join('');
   sky(c.weather_code,c.is_day!==0);
-  const uv=d.uv_index_max?.[0], hm=x=>x?x.slice(11,16):'—', dir=c.wind_direction_10m||0, diff=c.apparent_temperature-c.temperature_2m;
+  const uv=d.uv_index_max?.[0], hm=x=>x?x.slice(11,16):'-', dir=c.wind_direction_10m||0, diff=c.apparent_temperature-c.temperature_2m;
   const mp=moonPhase(Date.parse(c.time+'Z')), mi=Math.round(mp*8)%8, ticks=[...Array(36)].map((_,k)=>k%9?`<line x1="62" y1="3" x2="62" y2="8" stroke="rgba(255,255,255,.35)" transform="rotate(${k*10} 62 62)"/>`:'').join('');
   const card=(ti,body)=>`<div class="card"><h3>${ti}</h3>${body}</div>`;
   $('cards').innerHTML=
