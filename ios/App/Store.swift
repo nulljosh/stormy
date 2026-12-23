@@ -45,7 +45,8 @@ final class Locator: NSObject, CLLocationManagerDelegate {
     override init() { super.init(); m.delegate = self }
 
     func current() async throws -> CLLocation {
-        try await withCheckedThrowingContinuation { c in
+        finish(.failure(CancellationError()))   // a second tap takes over from the first, which would otherwise wait forever
+        return try await withCheckedThrowingContinuation { c in
             cont = c
             switch m.authorizationStatus {
             case .notDetermined: m.requestWhenInUseAuthorization()
@@ -160,6 +161,9 @@ final class Store {
             if let i = places.firstIndex(where: { $0.id == "here" }) { places[i] = p } else { places.insert(p, at: 0) }
             selectedID = "here"
             await load()
+        } catch is CancellationError {
+        } catch let e as CLError where e.code != .denied {
+            self.error = "Can't find where you are. Try again, or search for a city."
         } catch {
             self.error = "Location is off. Allow it in Settings, or search for a city."
         }
