@@ -14,7 +14,7 @@ final class TourTests: XCTestCase {
         store.clearTransactions()
         store.disableDialogs = true
 
-        app.launchArguments = ["-places", "<5b5d>"]   // no cities, whatever an earlier test left
+        app.launchArguments = ["-sellPro", "-places", "<5b5d>"]   // sell Pro so the Get Stormy Pro row shows; no cities, whatever an earlier test left
         app.launch()
         sleep(3)
         add("Vancouver")
