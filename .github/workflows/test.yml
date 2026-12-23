@@ -37,6 +37,7 @@ jobs:
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.app == 'true'
     # An Intel Mac: GitHub is short of its Apple silicon ones, and these start sooner. Slower once started.
+    # ARCHS=x86_64 on the test line: without it the app builds arm64 only and the test runner is killed before it connects.
     runs-on: macos-26-intel
     timeout-minutes: 75
     env: {DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer}
@@ -48,9 +49,13 @@ jobs:
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - run: cd ios && xcodegen generate
+      - name: Wait for the iPhone simulator (one Mac started before its simulators were ready, and none was found)
+        run: |
+          for i in $(seq 30); do xcrun simctl list devices available > sims.txt && grep -A20 'iOS 26.2' sims.txt | grep -q 'iPhone 17 Pro Max' && exit 0; sleep 10; done
+          xcrun simctl list runtimes; cat sims.txt; exit 1
       - name: Buy Stormy Pro on an iPhone
         run: |
-          xcodebuild test -project ios/Weather.xcodeproj -scheme StormyPro -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          xcodebuild test -project ios/Weather.xcodeproj -scheme StormyPro -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
           grep -E "Test Case.*(passed|failed)|Executed" build.log | tail -5
       - name: Forecast, units and best hours, on the Mac
         run: cd ios && xcodebuild test -project Weather.xcodeproj -scheme Weather -destination platform=macOS CODE_SIGNING_ALLOWED=NO > mac.log 2>&1 || { grep -E "error:|failed" mac.log | sort -u | head -30; exit 1; }
