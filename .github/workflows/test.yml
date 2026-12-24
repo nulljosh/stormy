@@ -10,18 +10,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request that only touches the website or the docs does not wait for a Mac: they are scarce, and no app is
+  # built from these files. Anything not listed, or a list that can't be read, gets the full Mac run.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {contents: read, pull-requests: read}
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          WEB: '^[^/]+\.md$|^(docs|web|worker|kmp|brand|launch|screenshots)/|^wrangler\.toml$'
+        run: |
+          app=true
+          if [ -n "$PR" ] && files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" -q '.[] | .filename, (.previous_filename // empty)') && [ -n "$files" ]; then
+            if left=$(printf '%s\n' "$files" | grep -vE "$WEB"); then echo "$left"; elif [ $? = 1 ]; then app=false; fi
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+
   # Buys from Apple's local test store, nothing charged. iOS 26.2: from 26.3 to 26.5 the simulator ignores test stores
   # outside Xcode (developer.apple.com/forums/thread/826971). Signed, or the store refuses.
   pro:
-    if: github.event_name == 'pull_request'
-    runs-on: macos-26
-    timeout-minutes: 45
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.app == 'true'
+    # An Intel Mac: GitHub is short of its Apple silicon ones, and these start sooner. Slower once started.
+    # ARCHS=x86_64 on the test line: without it the app builds arm64 only and the test runner is killed before it connects.
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    env: {DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer}
     steps:
       - uses: actions/checkout@v4
-      - run: brew install --quiet xcodegen && cd ios && xcodegen generate
+      - name: XcodeGen, ready built (Homebrew would compile it on Intel)
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - run: cd ios && xcodegen generate
+      - name: Wait for the iPhone simulator (one Mac started before its simulators were ready, and none was found)
+        run: |
+          for i in $(seq 30); do xcrun simctl list devices available > sims.txt && grep -A20 'iOS 26.2' sims.txt | grep -q 'iPhone 17 Pro Max' && exit 0; sleep 10; done
+          xcrun simctl list runtimes; cat sims.txt; exit 1
+      - name: Let that iPhone finish starting (on Intel it takes minutes, and a test begun too soon times out on its first screenshot)
+        timeout-minutes: 20
+        run: |
+          phone=$(awk '/^-- /{on = /iOS 26\.2/} on && /iPhone 17 Pro Max \(/' sims.txt | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)
+          [ -n "$phone" ] || { cat sims.txt; exit 1; }
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl io "$phone" screenshot "$RUNNER_TEMP/first.png"
       - name: Buy Stormy Pro on an iPhone
         run: |
-          xcodebuild test -project ios/Weather.xcodeproj -scheme StormyPro -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          buy() { rm -rf pro.xcresult; xcodebuild test -project ios/Weather.xcodeproj -scheme StormyPro -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1; }
+          # A slow Mac can miss the start-up limit before any test has run. Only that gets a second go.
+          buy || { grep -q "failed to initialize for UI testing" build.log && echo "The iPhone was not ready, once more" && buy; } || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
           grep -E "Test Case.*(passed|failed)|Executed" build.log | tail -5
       - name: Forecast, units and best hours, on the Mac
         run: cd ios && xcodebuild test -project Weather.xcodeproj -scheme Weather -destination platform=macOS CODE_SIGNING_ALLOWED=NO > mac.log 2>&1 || { grep -E "error:|failed" mac.log | sort -u | head -30; exit 1; }
