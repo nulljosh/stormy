@@ -61,6 +61,9 @@ struct Welcome: View {
             Text("The forecast, and nothing else").font(.title2.weight(.semibold)).multilineTextAlignment(.center)
             Text("Search for a city, or use where you are.").foregroundStyle(.white.opacity(0.8))
             if let e = store.error { Text(e).font(.callout).multilineTextAlignment(.center) }
+            if store.selected != nil {   // a city is picked but its forecast did not load
+                Button("Try Again") { Task { await store.load() } }.buttonStyle(.bordered).tint(.white).controlSize(.large).disabled(store.loading)
+            }
             Button { Task { await store.useHere() } } label: {
                 Label("Use My Location", systemImage: "location.fill").padding(.horizontal, 8)
             }
