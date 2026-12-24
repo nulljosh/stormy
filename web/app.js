@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const CODES={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
   56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',68:'Light sleet',69:'Sleet',71:'Light snow',73:'Snow',
   75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
-let unit=localStorage.getItem('unit')||'C', last=null;
+let unit=localStorage.getItem('unit')||'C', last=null, shown=null; // shown: the place and forecast on screen
 // Animated inline SVG per WMO code. day=false swaps sun for moon.
 const CLOUD='<path class="c" d="M19 47a9 9 0 0 1-.5-18 13 13 0 0 1 25-3 10 10 0 0 1 2.5 21z"/>';
 const sun=(x,y,r)=>`<g class="rays" style="transform-origin:${x}px ${y}px">${[...Array(8)].map((_,i)=>`<line class="r" x1="${x}" y1="${y-r-4}" x2="${x}" y2="${y-r-8}" transform="rotate(${i*45} ${x} ${y})"/>`).join('')}</g><circle class="s" cx="${x}" cy="${y}" r="${r}"/>`;
@@ -35,8 +35,9 @@ const say=m=>$('status').textContent=m;
 const t=c=>Math.round(unit==='F'?c*9/5+32:c)+'°';
 
 const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); // place names come from a map anyone can edit
+const get=u=>fetch(u).catch(()=>{throw new Error("Can't reach the forecast. Check your connection.")}); // the browser's own words are "Failed to fetch"
 async function geocode(name){
-  const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=jsonv2&limit=1&addressdetails=1&featureType=settlement&accept-language=en`);
+  const r=await get(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=jsonv2&limit=1&addressdetails=1&featureType=settlement&accept-language=en`);
   if(!r.ok) throw new Error('City search is not answering. Try again in a minute.');
   const [p]=await r.json(); if(!p) throw new Error('No such place');
   const a=p.address||{}, parts=[p.name,a.state||a.region,a.country_code?.toUpperCase()].filter(Boolean);
@@ -44,9 +45,9 @@ async function geocode(name){
 }
 async function load(p){
   last=p; keep(p); localStorage.setItem('place',JSON.stringify(p)); say('Loading…');
-  const r=await fetch(`/api/forecast?lat=${(+p.lat).toFixed(2)}&lon=${(+p.lon).toFixed(2)}`), j=await r.json().catch(()=>null);
+  const r=await get(`/api/forecast?lat=${(+p.lat).toFixed(2)}&lon=${(+p.lon).toFixed(2)}`), j=await r.json().catch(()=>null);
   if(!r.ok||!j) throw new Error(j?.error||'The forecast is not answering. Try again in a minute.');
-  if(last===p){ render(p,j); say(''); }
+  if(last===p){ shown=[p,j]; render(p,j); say(''); }
 }
 const wd=k=>unit==='F'?Math.round(k*.621371)+' mph':Math.round(k)+' km/h';
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
@@ -93,8 +94,9 @@ function render(p,j){
 const run=f=>f().catch(e=>say(e.message));
 $('tool').onsubmit=e=>{e.preventDefault(); const q=$('q').value.trim(); if(q) run(async()=>load(await geocode(q)));};
 $('here').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(
-  g=>run(()=>load({name:'My location',lat:g.coords.latitude,lon:g.coords.longitude})),()=>say('Location blocked')):say('No geolocation');
-function setUnit(u){unit=u; localStorage.setItem('unit',u); $('unit').textContent=u==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',u==='F'); if(last) run(()=>load(last));}
+  g=>run(()=>load({name:'My location',lat:g.coords.latitude,lon:g.coords.longitude})),
+  e=>say(e.code===1?'Location is off. Allow it in your browser, or search for a city.':"Can't find where you are. Try again, or search for a city.")):say('This browser cannot share your location. Search for a city.');
+function setUnit(u){unit=u; localStorage.setItem('unit',u); $('unit').textContent=u==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',u==='F'); if(shown) render(...shown);}
 $('unit').onclick=()=>setUnit(unit==='C'?'F':'C');
 $('unit').textContent=unit==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',unit==='F');
 try{ const p=JSON.parse(localStorage.getItem('place')); if(p) run(()=>load(p)); else $('here').click(); }catch{}
