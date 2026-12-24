@@ -62,7 +62,9 @@ jobs:
           xcrun simctl io "$phone" screenshot "$RUNNER_TEMP/first.png"
       - name: Buy Stormy Pro on an iPhone
         run: |
-          xcodebuild test -project ios/Weather.xcodeproj -scheme StormyPro -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          buy() { rm -rf pro.xcresult; xcodebuild test -project ios/Weather.xcodeproj -scheme StormyPro -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1; }
+          # A slow Mac can miss the start-up limit before any test has run. Only that gets a second go.
+          buy || { grep -q "failed to initialize for UI testing" build.log && echo "The iPhone was not ready, once more" && buy; } || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
           grep -E "Test Case.*(passed|failed)|Executed" build.log | tail -5
       - name: Forecast, units and best hours, on the Mac
         run: cd ios && xcodebuild test -project Weather.xcodeproj -scheme Weather -destination platform=macOS CODE_SIGNING_ALLOWED=NO > mac.log 2>&1 || { grep -E "error:|failed" mac.log | sort -u | head -30; exit 1; }
