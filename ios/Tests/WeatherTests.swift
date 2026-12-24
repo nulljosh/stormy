@@ -84,6 +84,14 @@ final class WeatherTests: XCTestCase {
         XCTAssertEqual(uvLabel(7), "High")
     }
 
+    @MainActor func testNewPickClearsTheError() {
+        let s = Store(), before = s.selectedID
+        defer { s.selectedID = before }
+        s.error = "Location is off. Allow it in Settings, or search for a city."
+        s.selectedID = "test"
+        XCTAssertNil(s.error)
+    }
+
     @MainActor func testUnits() {
         let s = Store(); s.imperial = true
         XCTAssertEqual(s.temp(0), "32°")

@@ -79,7 +79,12 @@ final class Locator: NSObject, CLLocationManagerDelegate {
 @MainActor @Observable
 final class Store {
     var places: [Place] { didSet { save() } }
-    var selectedID: String? { didSet { UserDefaults.standard.set(selectedID, forKey: "selected") } }
+    var selectedID: String? {
+        didSet {
+            UserDefaults.standard.set(selectedID, forKey: "selected")
+            if selectedID != oldValue { error = nil }   // it was about the last pick, and would show over the new city while it loads
+        }
+    }
     var forecasts: [String: Forecast] = [:]
     var fetched: [String: Date] = [:]
     var error: String?
