@@ -125,7 +125,7 @@ struct Dashboard: View {
     private var header: some View {
         VStack(spacing: 0) {
             if place.id == "here" { Label("MY LOCATION", systemImage: "location.fill").labelStyle(.titleAndIcon).font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.8)) }
-            Text(place.name).font(.system(size: 34, weight: .regular))
+            Text(place.name).font(.system(size: 34, weight: .regular)).multilineTextAlignment(.center)
             Text(store.temp(f.current.temperature_2m)).font(.system(size: 96, weight: .thin)).monospacedDigit()
             Text(Sky.label(f.current.weather_code)).font(.title3.weight(.medium))
             if let hi = f.daily.temperature_2m_max.first, let lo = f.daily.temperature_2m_min.first {
@@ -187,7 +187,7 @@ struct Dashboard: View {
                     }
                     .padding(.vertical, 8)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(i == 0 ? "Today" : f.date(d).formatted(f.style().weekday(.wide))), \(Sky.label(code)), high \(store.temp(dmax)), low \(store.temp(dmin))")
+                    .accessibilityLabel("\(i == 0 ? "Today" : f.date(d).formatted(f.style().weekday(.wide))), \(Sky.label(code)), high \(store.temp(dmax)), low \(store.temp(dmin))\(wet.map { ", \($0) of rain or snow" } ?? "")")
                 }
             }
         }
@@ -228,6 +228,7 @@ struct Dashboard: View {
             if let g = f.current.wind_gusts_10m { Text("Gusts: \(store.wind(g)) \(compass(dir))").font(.caption) }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("Wind \(store.wind(f.current.wind_speed_10m)) from \(compass(dir))\(f.current.wind_gusts_10m.map { ", gusts \(store.wind($0))" } ?? "")")
     }
 
     private var moon: some View {
@@ -240,13 +241,15 @@ struct Dashboard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var uv: some View {
-        let v = f.daily.uv_index_max.first.flatMap { $0 } ?? 0
-        return Card(title: "UV index", icon: "sun.max.fill") {
-            Text(String(Int(v.rounded()))).font(.largeTitle.weight(.light))
-            Text(uvLabel(v)).font(.subheadline.weight(.medium))
+    /// Left out when there is no reading, like the web page: a made-up 0 would say "Low".
+    @ViewBuilder private var uv: some View {
+        if let v = f.daily.uv_index_max.first.flatMap({ $0 }) {
+            Card(title: "UV index", icon: "sun.max.fill") {
+                Text(String(Int(v.rounded()))).font(.largeTitle.weight(.light))
+                Text(uvLabel(v)).font(.subheadline.weight(.medium))
+            }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var sun: some View {

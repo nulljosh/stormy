@@ -96,5 +96,5 @@ $('here').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosi
   g=>run(()=>load({name:'My location',lat:g.coords.latitude,lon:g.coords.longitude})),()=>say('Location blocked')):say('No geolocation');
 function setUnit(u){unit=u; localStorage.setItem('unit',u); $('unit').textContent=u==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',u==='F'); if(last) run(()=>load(last));}
 $('unit').onclick=()=>setUnit(unit==='C'?'F':'C');
-$('unit').textContent=unit==='C'?'°F':'°C';
+$('unit').textContent=unit==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',unit==='F');
 try{ const p=JSON.parse(localStorage.getItem('place')); if(p) run(()=>load(p)); else $('here').click(); }catch{}

@@ -32,6 +32,8 @@ struct Sidebar: View {
                 if ProStore.canSell {
                     Section { ProRow() } header: { Text("Stormy Pro") } footer: { ProFooter() }
                 }
+            } else if query.trimmingCharacters(in: .whitespaces).count < 2 {
+                Text("Type at least two letters.").foregroundStyle(.secondary)
             } else if results.isEmpty {
                 if searching { ProgressView() } else { ContentUnavailableView.search(text: query) }
             } else {
