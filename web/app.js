@@ -91,11 +91,16 @@ function render(p,j){
     card('Feels like',`<b>${t(c.apparent_temperature)}</b><small>${Math.abs(diff)<1.5?'Similar to the actual temperature.':diff>0?'Warmer than the actual temperature.':'Colder than the actual temperature.'}</small>`)+
     card('Humidity',`<b>${c.relative_humidity_2m}%</b><small>${c.relative_humidity_2m>70?'Muggy.':c.relative_humidity_2m<30?'Dry air.':'Comfortable.'}</small>`);
 }
-const run=f=>f().catch(e=>say(e.message));
-$('tool').onsubmit=e=>{e.preventDefault(); const q=$('q').value.trim(); if(q) run(async()=>load(await geocode(q)));};
-$('here').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(
-  g=>run(()=>load({name:'My location',lat:g.coords.latitude,lon:g.coords.longitude})),
-  e=>say(e.code===1?'Location is off. Allow it in your browser, or search for a city.':"Can't find where you are. Try again, or search for a city.")):say('This browser cannot share your location. Search for a city.');
+let turn=0; // the newest pick wins: a slow location or search must not replace a city picked after it
+const run=f=>{const n=++turn; return f(()=>n===turn).catch(e=>{if(n===turn) say(e.message)});};
+$('tool').onsubmit=e=>{e.preventDefault(); const q=$('q').value.trim(); if(q) run(async live=>{const p=await geocode(q); if(live()) await load(p);});};
+$('here').onclick=()=>{
+  if(!navigator.geolocation) return say('This browser cannot share your location. Search for a city.');
+  const n=++turn;
+  navigator.geolocation.getCurrentPosition(
+    g=>{if(n===turn) run(()=>load({name:'My location',lat:g.coords.latitude,lon:g.coords.longitude}));},
+    e=>{if(n===turn) say(e.code===1?'Location is off. Allow it in your browser, or search for a city.':"Can't find where you are. Try again, or search for a city.");});
+};
 function setUnit(u){unit=u; localStorage.setItem('unit',u); $('unit').textContent=u==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',u==='F'); if(shown) render(...shown);}
 $('unit').onclick=()=>setUnit(unit==='C'?'F':'C');
 $('unit').textContent=unit==='C'?'°F':'°C'; $('unit').setAttribute('aria-pressed',unit==='F');

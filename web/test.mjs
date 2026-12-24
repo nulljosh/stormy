@@ -2,6 +2,7 @@
 // (the same numbers as testMetNorway in ios/Tests/WeatherTests.swift). Run: node web/test.mjs
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {code,forecast,local,offset} from '../worker/met.mjs';
 import worker from '../worker/index.mjs';
 const js=readFileSync(new URL('./app.js',import.meta.url),'utf8');
@@ -38,4 +39,11 @@ assert.equal(ok.status,200); assert.match(ok.headers.get('cache-control'),/max-a
 assert(asked.every(([u,ua])=>u.includes('lat=49.05&lon=-122.81')&&ua.startsWith('Stormy/')),'rounded, and named');
 globalThis.fetch=async()=>new Response('no',{status:429}); assert.equal((await ask('/api/forecast?lat=1&lon=1')).status,502);
 globalThis.fetch=real;
+
+// The page on a first visit: the location answers after a city was searched, and must not replace it.
+const els={}, el=id=>els[id]??={setAttribute(){},click(){this.onclick()}}, urls=[]; let located;
+vm.runInNewContext(js,{document:{getElementById:el},localStorage:{getItem:()=>null,setItem(){}},navigator:{geolocation:{getCurrentPosition:ok=>{located=ok}}},fetch:u=>{urls.push(u); return new Promise(()=>{})}});
+el('q').value='Oslo'; el('tool').onsubmit({preventDefault(){}});
+located({coords:{latitude:49,longitude:-122}});
+assert.equal(urls.length,1); assert.match(urls[0],/nominatim.*q=Oslo/);
 console.log('ok');
