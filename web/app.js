@@ -55,9 +55,22 @@ const MOONS=['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full
 const moonPhase=ms=>{const p=((ms/864e5-10962.76)/29.530588853)%1;return p<0?p+1:p};
 const hr=x=>{const n=+x.slice(11,13);return (n%12||12)+(n<12?' AM':' PM')};
 const wet=mm=>!(mm>=.1)?'':unit==='F'?(mm<.254?'<0.01 in':(mm/25.4).toFixed(2)+' in'):mm.toFixed(mm<10?1:0)+' mm'; // same words as the apps
+// One line on the next 24 hours, from the hourly amounts.
+function outlook(h,from){
+  const rain=h.rain.slice(from,from+24), wetAt=x=>x>=.1, first=rain.findIndex(wetAt);
+  if(!rain.length||rain.every(x=>x==null)) return '';
+  if(first<0) return `Dry for the next ${rain.length} hours.`;
+  const c=h.weather_code[from+first], what=(c>=71&&c<=77)||c===85||c===86?'Snow':'Rain';
+  if(first>0) return `${what} from ${hr(h.time[from+first])}.`;
+  const dry=rain.findIndex(x=>!wetAt(x));
+  return dry<0?`${what} for the next ${rain.length} hours.`:`${what} until ${hr(h.time[from+dry])}.`;
+}
 let places=JSON.parse(localStorage.getItem('places')||'[]');
-function chips(){ $('cities').innerHTML=places.map((p,i)=>`<button type="button" data-i="${i}" aria-label="${esc(p.name)}">${esc(p.name.split(',')[0])}</button>`).join('');
-  $('cities').onclick=e=>{const i=e.target.dataset.i; if(i!=null) run(()=>load(places[i]));}; }
+function chips(){ $('cities').innerHTML=places.map((p,i)=>`<span class="chip"><button type="button" data-i="${i}" aria-label="${esc(p.name)}">${esc(p.name.split(',')[0])}</button><button type="button" data-x="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
+  $('cities').onclick=e=>{const {i,x}=e.target.dataset; if(x!=null) return forget(+x); if(i!=null) run(()=>load(places[i]));}; }
+function forget(x){ const [gone]=places.splice(x,1); localStorage.setItem('places',JSON.stringify(places));
+  if(JSON.parse(localStorage.getItem('place')||'null')?.name===gone.name) localStorage.removeItem('place'); // or it comes back on the next visit
+  chips(); }
 function keep(p){ if(p.name==='My location'||places.some(x=>x.name===p.name)) return; places.push(p); localStorage.setItem('places',JSON.stringify(places)); chips(); }
 chips();
 function render(p,j){
@@ -67,6 +80,7 @@ function render(p,j){
   $('meta').textContent=`H:${t(d.temperature_2m_max[0])}  L:${t(d.temperature_2m_min[0])}`;
   // next 24 hours from the current one
   const now=c.time.slice(0,13), s0=Math.max(0,h.time.findIndex(x=>x.slice(0,13)===now));
+  $('outlook').textContent=outlook(h,s0);
   $('hourly').hidden=false;
   $('hours').innerHTML=h.time.slice(s0,s0+24).map((time,n)=>{const i=s0+n;return `<div class="hour"><b>${n?hr(time):'Now'}</b>${icon(h.weather_code[i],isDay(time,d.sunrise?.[0],d.sunset?.[0]))}
     <div class="p">${esc(wet(h.rain[i]))}</div><div class="t">${Number.isFinite(h.temperature_2m[i])?t(h.temperature_2m[i]):'-'}</div></div>`}).join('');

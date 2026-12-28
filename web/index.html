@@ -110,6 +110,7 @@
   .cities{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-12px 0 24px}
   .cities button{background:none;border:1px solid var(--line);color:var(--fg)!important;padding:6px 12px;font-size:13px}
   html.sky .cities button{background:rgba(0,0,0,.18)}
+  .chip{display:inline-flex}.chip button:first-child{border-radius:99px 0 0 99px}.chip button+button{border-radius:0 99px 99px 0;border-left:0;min-width:32px}
   .status{color:var(--dim);font-size:14px;min-height:20px}
   footer{color:var(--dim);font-size:13px;line-height:1.6;padding:24px;text-align:center}footer a{color:inherit}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -161,6 +162,7 @@
     <div class="nowrow"><span id="wx"></span><div class="temp" id="temp"></div></div>
     <div class="desc" id="desc"></div>
     <div class="meta" id="meta"></div>
+    <div class="meta" id="outlook"></div>
   </section>
 
   <div class="dash">

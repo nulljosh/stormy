@@ -42,8 +42,11 @@ globalThis.fetch=real;
 
 // The page on a first visit: the location answers after a city was searched, and must not replace it.
 const els={}, el=id=>els[id]??={setAttribute(){},click(){this.onclick()}}, urls=[]; let located;
-vm.runInNewContext(js,{document:{getElementById:el},localStorage:{getItem:()=>null,setItem(){}},navigator:{geolocation:{getCurrentPosition:ok=>{located=ok}}},fetch:u=>{urls.push(u); return new Promise(()=>{})}});
+const page=vm.createContext({document:{getElementById:el},localStorage:{getItem:()=>null,setItem(){}},navigator:{geolocation:{getCurrentPosition:ok=>{located=ok}}},fetch:u=>{urls.push(u); return new Promise(()=>{})}}); vm.runInContext(js,page);
 el('q').value='Oslo'; el('tool').onsubmit({preventDefault(){}});
 located({coords:{latitude:49,longitude:-122}});
 assert.equal(urls.length,1); assert.match(urls[0],/nominatim.*q=Oslo/);
+const hrs=r=>({rain:r,weather_code:r.map(()=>61),time:r.map((_,i)=>`2026-12-18T${String(8+i).padStart(2,'0')}:00`)});
+assert.equal(page.outlook(hrs([0,0,0]),0),'Dry for the next 3 hours.'); assert.equal(page.outlook(hrs([0,0,1]),0),'Rain from 10 AM.');
+assert.equal(page.outlook(hrs([1,1,0]),0),'Rain until 10 AM.'); assert.equal(page.outlook(hrs([1,1]),0),'Rain for the next 2 hours.'); assert.equal(page.outlook(hrs([null]),0),'');
 console.log('ok');
