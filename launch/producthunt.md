@@ -29,3 +29,5 @@ Free, with an optional Stormy Pro in the Apple apps.
 Links:
 Web: https://stormy.jaybulb.com
 GitHub: https://github.com/nulljosh/stormy
+
+Post: https://www.producthunt.com/posts/stormy-3
