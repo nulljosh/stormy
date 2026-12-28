@@ -28,4 +28,4 @@ Free, with an optional Stormy Pro in the Apple apps.
 
 Links:
 Web: https://stormy.jaybulb.com
-GitHub: https://github.com/nulljosh/labs/tree/main/weather
+GitHub: https://github.com/nulljosh/stormy
