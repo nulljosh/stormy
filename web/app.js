@@ -65,8 +65,8 @@ function outlook(h,from){
   const dry=rain.findIndex(x=>!wetAt(x));
   return dry<0?`${what} for the next ${rain.length} hours.`:`${what} until ${hr(h.time[from+dry])}.`;
 }
-// a damaged saved value reads as empty instead of stopping the page
-const stored=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch{ return d; } };
+// a damaged saved value reads as empty instead of stopping the page; a copy is kept so the next save cannot destroy it
+const stored=(k,d)=>{ let raw = null; try { raw = localStorage.getItem(k); return JSON.parse(raw) ?? d; } catch { try { if (raw) localStorage.setItem(k + '.unreadable', raw); } catch {} return d; } };
 let places=stored('places',[]);
 function chips(){ $('cities').innerHTML=places.map((p,i)=>`<span class="chip"><button type="button" data-i="${i}" aria-label="${esc(p.name)}">${esc(p.name.split(',')[0])}</button><button type="button" data-x="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
   $('cities').onclick=e=>{const {i,x}=e.target.dataset; if(x!=null) return forget(+x); if(i!=null) run(()=>load(places[i]));}; }
