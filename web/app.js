@@ -65,11 +65,13 @@ function outlook(h,from){
   const dry=rain.findIndex(x=>!wetAt(x));
   return dry<0?`${what} for the next ${rain.length} hours.`:`${what} until ${hr(h.time[from+dry])}.`;
 }
-let places=JSON.parse(localStorage.getItem('places')||'[]');
+// a damaged saved value reads as empty instead of stopping the page
+const stored=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch{ return d; } };
+let places=stored('places',[]);
 function chips(){ $('cities').innerHTML=places.map((p,i)=>`<span class="chip"><button type="button" data-i="${i}" aria-label="${esc(p.name)}">${esc(p.name.split(',')[0])}</button><button type="button" data-x="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
   $('cities').onclick=e=>{const {i,x}=e.target.dataset; if(x!=null) return forget(+x); if(i!=null) run(()=>load(places[i]));}; }
 function forget(x){ const [gone]=places.splice(x,1); localStorage.setItem('places',JSON.stringify(places));
-  if(JSON.parse(localStorage.getItem('place')||'null')?.name===gone.name) localStorage.removeItem('place'); // or it comes back on the next visit
+  if(stored('place',null)?.name===gone.name) localStorage.removeItem('place'); // or it comes back on the next visit
   chips(); }
 function keep(p){ if(p.name==='My location'||places.some(x=>x.name===p.name)) return; places.push(p); localStorage.setItem('places',JSON.stringify(places)); chips(); }
 chips();
