@@ -3,7 +3,7 @@ main = "worker/index.mjs"
 compatibility_date = "2025-07-01"
 
 workers_dev = false
-routes = [{ pattern = "stormy.jaybulb.com", custom_domain = true }, { pattern = "weather.jaybulb.com", custom_domain = true }]
+routes = [{ pattern = "stormy.jaybulb.com", custom_domain = true }]
 
 [assets]
 directory = "web"
