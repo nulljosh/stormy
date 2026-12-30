@@ -12,7 +12,7 @@ assert(!/open-meteo/i.test(js),'Open-Meteo does not allow commercial use on its 
 
 const pick=vm.runInNewContext(js.match(/^const pick=[\s\S]*?\n.*\n/m)[0]+'pick');
 const places=[['Langley',.57,6.3],['Langley',.51,-122.7],['Langley Township',.49,-122.6],['Langley',.35,-95]].map(([name,importance,lon])=>({name,importance,lon:String(lon)}));
-assert.equal(pick(places,-120).lon,'-122.7'); assert.equal(pick(places,15).lon,'6.3'); assert.equal(pick([],0),undefined);
+assert.equal(pick(places,-120).lon,'-122.7'); assert.equal(pick([{name:'Richmond',importance:.67,lon:'-77'},{name:'Richmond',importance:.55,lon:'-123'}],-120).lon,'-123'); assert.equal(pick(places,15).lon,'6.3'); assert.equal(pick([],0),undefined);
 assert.equal(pick([{name:'Paris',importance:.88,lon:'2.3'},{name:'Paris',importance:.5,lon:'-95.5'}],-120).lon,'2.3');
 
 assert.equal(code('heavyrainshowersandthunder_night'),95); assert.equal(code('lightsleet'),68); assert.equal(code('clearsky_polartwilight'),0); assert.equal(code(undefined),null);
