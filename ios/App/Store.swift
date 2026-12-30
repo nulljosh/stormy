@@ -140,11 +140,23 @@ final class Store {
             let f = try await API.forecast(p)
             forecasts[p.id] = f; fetched[p.id] = .now; error = nil
             UserDefaults.standard.set(try? JSONEncoder().encode(f), forKey: "fc." + p.id)
+            tellWatch(p, f)
         } catch is CancellationError {
         } catch let e as URLError where e.code == .cancelled {
         } catch {
             self.error = forecasts[p.id] == nil ? "Can't reach the forecast. Check your connection." : "Offline. Showing the last forecast."
         }
+    }
+
+    /// The watch shows the city on screen: now, then the next days.
+    private func tellWatch(_ p: Place, _ f: Forecast) {
+        #if os(iOS)
+        let days = f.daily.time.indices.prefix(6).map { i in
+            ["title": i == 0 ? "Today" : f.date(f.daily.time[i]).formatted(.dateTime.weekday(.wide)),
+             "detail": "\(temp(f.daily.temperature_2m_max[i])) / \(temp(f.daily.temperature_2m_min[i])) \u{00b7} \(Sky.label(f.daily.weather_code[i] ?? 0))"]
+        }
+        WatchLink.shared.send(summary: "\(p.name) \(temp(f.current.temperature_2m)) \(Sky.label(f.current.weather_code))", rows: days)
+        #endif
     }
 
     /// For the comparison: every city that has no forecast from the last half hour.
