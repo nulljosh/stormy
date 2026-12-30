@@ -1,6 +1,6 @@
 <img src="brand/icon.svg" width="80" style="border-radius:18px">
 
-![version](https://img.shields.io/badge/version-v1.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) [![GitHub](https://img.shields.io/badge/GitHub-nulljosh%2Fstormy-black?logo=github)](https://github.com/nulljosh/stormy)
+![version](https://img.shields.io/badge/version-v1.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) [![GitHub](https://img.shields.io/badge/GitHub-nulljosh%2Fstormy-black?logo=github)](https://github.com/nulljosh/stormy)
 
 The forecast, and nothing else. Formerly Weather.
 

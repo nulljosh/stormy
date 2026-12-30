@@ -1,0 +1,22 @@
+/* Fleet footer (from scrounger/docs/jf.css). */
+.jf{padding:96px 0 0;background:var(--bg);color:var(--sub);text-align:left;font-size:13px;line-height:20px}
+.jf-top{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:32px;max-width:1120px;margin:0 auto;padding:0 32px 64px}
+.jf-top img{width:72px;height:72px;border-radius:16px}
+.jf-top h2{margin:0 0 12px;color:var(--fg);font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-.045em}
+.jf-top p{margin:0;max-width:60ch;font-size:17px;line-height:24px}
+.jf-dir{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px;max-width:1120px;margin:0 auto;padding:0 32px 56px}
+.jf-dir h3{margin:0 0 8px;font-size:13px;line-height:20px;font-weight:600;color:var(--fg)}
+.jf-dir ul{list-style:none;margin:0;padding:0}
+.jf-dir a{display:inline-block;min-height:44px;padding:12px 0;font-size:15px;line-height:20px;color:var(--sub);text-decoration:none}
+.jf-dir a:hover{color:var(--fg);text-decoration:underline}
+.jf-bar{max-width:1056px;margin:0 32px;padding-top:32px;border-top:1px solid var(--line)}.jf-bar p{margin:0}
+@media (min-width:1120px){.jf-bar{margin-inline:auto}}
+.jf-bar a,.jf-bar button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.jf-heart{color:var(--acc)}
+.jf-scene{position:relative;overflow:hidden;height:clamp(240px,30vw,440px);margin-top:8px;pointer-events:none}
+.jf-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:700px){.jf-top{grid-template-columns:1fr;gap:24px;padding:0 24px 40px}.jf-top img{width:56px;height:56px}.jf-dir{grid-template-columns:1fr 1fr;padding:0 24px 40px}.jf-bar{margin:0 24px}}
+.jf{width:100%;--bg:#0c1c4a;--fg:#fff;--sub:rgba(255,255,255,.75);--line:rgba(255,255,255,.18);--acc:#ffd22e}
+.jf-ask{display:flex;gap:8px;margin:20px 0 0;max-width:420px}.jf-ask input{flex:1;min-width:0}
+.jf-scene{pointer-events:auto;cursor:pointer}.jf-scene.zap{background:rgba(255,255,255,.16)}
+.jf-dir a{margin-left:0}

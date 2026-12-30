@@ -3,16 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1b6fe0">
+<meta name="theme-color" content="#14306e">
 <title>Stormy</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{ --bg:#0b1420; --bg2:#0e1a29; --fg:#eef3f8; --dim:#8fa2b8; --accent:#5b8def; --line:#1a2c44; --cloud:#8aa0bd; --sun:#ffb81f; --moon:#dfe8f5; --wet:#5b9dff; }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f4f7fb; --bg2:#eaf0f8; --fg:#16202c; --dim:#5c6b7d; --accent:#3f6fd8; --line:#dbe6f7; --cloud:#a9bbd4; --sun:#f5a300; --moon:#8da2c4; --wet:#3f7be0; }
-  }
+  :root{ --bg:#14306e; --bg2:#2f63b8; --fg:#fff; --dim:rgba(255,255,255,.76); --accent:#ffd22e; --ink:#14224a; --line:rgba(255,255,255,.2); --cloud:#dfe8f5; --sun:#ffd22e; --moon:#dfe8f5; --wet:#a9dbff; }
   *{box-sizing:border-box}
   body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--fg);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;
@@ -28,7 +24,7 @@
   form{display:flex;gap:8px;justify-content:center;margin-bottom:28px}
   input[type=search]{flex:1;min-width:0;max-width:320px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);
     background:none;color:var(--fg);font-size:15px}
-  button{background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:999px;font-size:14px;cursor:pointer}
+  button{background:var(--accent);color:var(--ink);font-weight:600;border:none;padding:10px 18px;border-radius:999px;font-size:14px;cursor:pointer}
   button.ghost{background:none;border:1px solid var(--line);color:var(--dim)}
   .now{margin:12px 0 32px}
   .place{color:var(--dim);font-size:14px}
@@ -77,15 +73,13 @@
   .card b{display:block;font-size:30px;font-weight:300}
   .card small{color:var(--dim);font-size:13px}
   html.sky body{background:linear-gradient(180deg,var(--sky1),var(--sky2)) fixed;transition:background .8s}
-  html.sky{--fg:#fff;--dim:rgba(255,255,255,.72);--line:rgba(255,255,255,.2);--cloud:#dfe8f5;--accent:#fff}
-  html.sky button:not(.ghost){color:#10243f}
   main{max-width:960px}
   .now{margin:0 0 20px;text-shadow:0 1px 6px rgba(0,0,0,.15)}
   .now .place{font-size:34px;color:var(--fg)}
   .now .loc{font-size:11px;font-weight:600;letter-spacing:.06em;opacity:.8}
   .temp{font-weight:200}
   .meta{font-size:19px;color:var(--fg);font-weight:500}
-  .glass{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:left}
+  .glass{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:left}
   .glass h3,.card h3{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
   .dash{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.dash>*,.left>*{min-width:0}.dash .left{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
   @media(min-width:760px){.dash{grid-template-columns:minmax(0,1fr) 250px}.dash .cards{grid-template-columns:1fr;margin:0}}
@@ -102,7 +96,7 @@
   .day .lo{width:38px;text-align:right;opacity:.6}.day .hi{width:38px;font-weight:400}
   .bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2);position:relative}
   .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#73d9f2,#ffcc4d)}
-  .card{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .card{border-radius:22px;background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
   .card b{font-size:34px}.card small{display:block;color:var(--fg);opacity:.85;margin-top:4px}
   .dial{width:124px;height:124px;display:block;margin:0 auto}
   .dial text{fill:#fff}
@@ -112,14 +106,14 @@
   html.sky .cities button{background:rgba(0,0,0,.18)}
   .chip{display:inline-flex}.chip button:first-child{border-radius:99px 0 0 99px}.chip button+button{border-radius:0 99px 99px 0;border-left:0;min-width:32px}
   .status{color:var(--dim);font-size:14px;min-height:20px}
-  footer{color:var(--dim);font-size:13px;line-height:1.6;padding:24px;text-align:center}footer a{color:inherit}
+  .hero{display:block;margin:0 auto 16px;border-radius:28px;box-shadow:0 18px 40px rgba(4,18,58,.45)}
+  @media (prefers-reduced-motion: no-preference){.hero{animation:bob 4s ease-in-out infinite alternate}}
+  html.sky .hero{display:none}
+  .credit{margin:0;color:var(--dim);font-size:13px;line-height:1.6;padding:0 24px 24px;text-align:center}.credit a{color:inherit}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  @media (prefers-reduced-motion: no-preference) {
-    html.js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease-out, transform .6s ease-out; }
-    html.js .reveal.in-view { opacity: 1; transform: translateY(0); }
-  }
 </style>
 <link rel="stylesheet" href="devices.css">
+<link rel="stylesheet" href="footer.css">
 <script>
 // ponytail: UA sniff, good enough for a mockup. iphone is the default. ?embed = app only, for the landing demo frame.
 (function(u,d){d=/Android/.test(u)?'android':/iPhone|iPad/.test(u)?'iphone':/Windows/.test(u)?'windows':/Mac/.test(u)?'mac':'iphone';document.documentElement.dataset.device=d;if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')})(navigator.userAgent);
@@ -131,7 +125,7 @@
 .demo .device-screen iframe{position:absolute;top:0;left:0;border:0;display:block;transform-origin:0 0;width:390px;height:845px;background:#fff}
 .demo .device-mac .device-screen iframe,.demo .device-windows .device-screen iframe{width:1024px;height:640px}
 .demo-caption{font-size:.9rem;opacity:.65;margin:1rem 0 0}
-.embed .demo,.embed footer,.embed nav,.embed header,.embed h1,.embed .sub{display:none!important}
+.embed .demo,.embed footer,.embed .credit,.embed .hero,.embed nav,.embed header,.embed h1,.embed .sub{display:none!important}
 </style>
 </head>
 <body>
@@ -142,6 +136,7 @@
 </header>
 
 <main>
+  <img class="hero" src="icon.png" alt="" width="128" height="128">
   <h1>The forecast, and nothing else</h1>
   <p class="sub">Your city, today and the week ahead. No account, no ads, no app to install.</p>
 
@@ -179,18 +174,17 @@
 <section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Stormy?</summary><p>The forecast, and nothing else. The temperature now, what it feels like and the week ahead.</p></details><details><summary>How do I pick a place?</summary><p>Type a city or use your location.</p></details><details><summary>Do I need an account?</summary><p>No account, no ads and nothing to install.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Stormy?", "acceptedAnswer": {"@type": "Answer", "text": "The forecast, and nothing else. The temperature now, what it feels like and the week ahead."}}, {"@type": "Question", "name": "How do I pick a place?", "acceptedAnswer": {"@type": "Answer", "text": "Type a city or use your location."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No account, no ads and nothing to install."}}]}</script></section>
 </main>
 
-<footer>stormy.jaybulb.com · weather data from <a href="https://www.met.no/en">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · city search © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="privacy.html">Privacy</a></footer>
+<p class="credit">Weather data from <a href="https://www.met.no/en">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · city search © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="privacy.html">Privacy</a></p>
+
+<footer class="jf">
+  <div class="jf-top"><img src="icon.png" alt="" width="72" height="72"><div><h2>Take a look outside.</h2><p>Name a city and get the week. Or tap the cloud.</p>
+    <form class="jf-ask"><input type="search" name="city" placeholder="City" aria-label="City" autocomplete="off" required><button type="submit">Go</button></form></div></div>
+  <nav class="jf-dir" aria-label="Footer"><div><h3>Use it</h3><ul><li><a href="#tool">The forecast</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h3>Project</h3><ul><li><a href="https://github.com/nulljosh/stormy">Source</a></li><li><a href="https://github.com/nulljosh/stormy/issues">Report a bug</a></li><li><a href="privacy.html">Privacy</a></li></ul></div><div><h3>More</h3><ul><li><a href="https://jaybulb.com">More apps</a></li><li><a href="mailto:info@jaybulb.com?subject=Stormy">Feedback</a></li></ul></div></nav>
+  <div class="jf-bar"><p>Stormy 1.1.0 &middot; MIT &middot; &copy; 2026 Joshua Trommel &middot; Made with <span class="jf-heart">&hearts;</span> in Langley, BC</p></div>
+  <div class="jf-scene" data-mark="mark.svg" aria-hidden="true"><canvas></canvas></div>
+</footer>
 
 <script src="app.js"></script>
-<script>
-(function(){
-  if (!('IntersectionObserver' in window)) return;
-  document.querySelectorAll('footer').forEach(function(el){ el.classList.add('reveal'); });
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
-})();
-</script>
+<script src="footer.js"></script>
 </body>
 </html>

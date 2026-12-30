@@ -1,5 +1,5 @@
 # Stormy
-v1.0.0
+v1.1.0
 
 Forecast app, formerly Weather. iPhone and Mac (SwiftUI, `ios/`) plus the web page at `stormy.jaybulb.com`. Forecasts come from MET Norway everywhere. The apps ask directly and search cities with Apple Maps; the web page asks through `/api/forecast` and searches with OpenStreetMap. No key, nothing stored.
 

@@ -1,6 +1,6 @@
 # Stormy Technical Whitepaper
 
-**v1.0.0** | September 2026
+**v1.1.0** | December 2026
 
 Every weather app buries the number you actually want under ads, hourly
 gauges, and a forecast for a city you're not in. Stormy exists to answer
