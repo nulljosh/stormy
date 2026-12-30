@@ -10,6 +10,11 @@ const codes=[...js.matchAll(/(\d+):'/g)].map(m=>+m[1]);
 for(const c of [0,1,2,3,45,61,63,65,68,69,71,73,75,80,81,82,85,86,95]) assert(codes.includes(c),'missing code '+c);
 assert(!/open-meteo/i.test(js),'Open-Meteo does not allow commercial use on its free service');
 
+const pick=vm.runInNewContext(js.match(/^const pick=[\s\S]*?\n.*\n/m)[0]+'pick');
+const places=[['Langley',.57,6.3],['Langley',.51,-122.7],['Langley Township',.49,-122.6],['Langley',.35,-95]].map(([name,importance,lon])=>({name,importance,lon:String(lon)}));
+assert.equal(pick(places,-120).lon,'-122.7'); assert.equal(pick(places,15).lon,'6.3'); assert.equal(pick([],0),undefined);
+assert.equal(pick([{name:'Paris',importance:.88,lon:'2.3'},{name:'Paris',importance:.5,lon:'-95.5'}],-120).lon,'2.3');
+
 assert.equal(code('heavyrainshowersandthunder_night'),95); assert.equal(code('lightsleet'),68); assert.equal(code('clearsky_polartwilight'),0); assert.equal(code(undefined),null);
 const at=Date.UTC(2026,11,18,16), TZ='Etc/GMT+8';
 assert.equal(local(at,TZ),'2026-12-18T08:00'); assert.equal(offset(at,TZ),'-08:00'); assert.equal(offset(at,'Asia/Kolkata'),'+05:30'); assert.equal(offset(at,'UTC'),'+00:00');

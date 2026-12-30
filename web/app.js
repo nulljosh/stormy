@@ -36,10 +36,13 @@ const t=c=>Math.round(unit==='F'?c*9/5+32:c)+'°';
 
 const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); // place names come from a map anyone can edit
 const get=u=>fetch(u).catch(()=>{throw new Error("Can't reach the forecast. Check your connection.")}); // the browser's own words are "Failed to fetch"
+// Same name, near enough the same rank (Langley in France and in BC): the one closest to your time zone wins. Paris stays Paris.
+const pick=(list,lon=-new Date().getTimezoneOffset()/4)=>{const [a]=list, far=p=>Math.abs((p.lon-lon+540)%360-180);
+  return list.filter(p=>p.name===a.name&&p.importance>a.importance-.1).sort((x,y)=>far(x)-far(y))[0];};
 async function geocode(name){
-  const r=await get(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=jsonv2&limit=1&addressdetails=1&featureType=settlement&accept-language=en`);
+  const r=await get(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=jsonv2&limit=10&addressdetails=1&featureType=settlement&accept-language=en`);
   if(!r.ok) throw new Error('City search is not answering. Try again in a minute.');
-  const [p]=await r.json(); if(!p) throw new Error('No such place');
+  const p=pick(await r.json()); if(!p) throw new Error('No such place');
   const a=p.address||{}, parts=[p.name,a.state||a.region,a.country_code?.toUpperCase()].filter(Boolean);
   return {name:[...new Set(parts)].join(', '),lat:+p.lat,lon:+p.lon};
 }
